@@ -743,7 +743,7 @@ export function createRetroAppleRenderer(
 
   allocateRenderTarget(rtSize);
 
-  const cameraPos: Vec3 = [0, 0.2, 4.35];
+  const cameraPos: Vec3 = [0, 0.16, 3.85];
   const projMat = mat4Perspective(34, 1, 0.1, 20);
   const viewMat = mat4LookAt(cameraPos, [0, 0.12, 0], [0, 1, 0]);
   const viewProjMat = mat4Multiply(projMat, viewMat);

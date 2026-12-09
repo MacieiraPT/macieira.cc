@@ -267,9 +267,9 @@
 
   .hero__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     align-items: center;
-    gap: clamp(2rem, 5vw, 4.5rem);
+    gap: clamp(2rem, 4.5vw, 4rem);
   }
 
   .hero__copy {
@@ -343,8 +343,9 @@
   }
 
   .hero__visual {
+    width: 100%;
     display: grid;
-    place-items: center;
+    justify-items: center;
   }
 
   /* Shared section header row */

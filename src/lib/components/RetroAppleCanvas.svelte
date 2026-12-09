@@ -381,14 +381,15 @@
 <style>
   .apple-stage {
     position: relative;
+    width: 100%;
     display: grid;
     justify-items: center;
-    gap: 0.5rem;
+    gap: 0.75rem;
   }
 
   .apple-stage__viewport {
     position: relative;
-    width: min(100%, clamp(240px, 42svh, 390px));
+    width: min(100%, clamp(300px, 50svh, 460px));
     aspect-ratio: 1 / 1;
     display: grid;
     place-items: center;
@@ -431,8 +432,8 @@
   .apple-stage__fallback {
     position: relative;
     z-index: 1;
-    width: 66%;
-    height: 66%;
+    width: 78%;
+    height: 78%;
     transition: opacity 0.25s var(--ease-out);
   }
 
