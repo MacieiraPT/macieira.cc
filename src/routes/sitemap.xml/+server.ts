@@ -1,5 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { PROJECTS } from '#lib/data/projects.ts';
+import { getCaseStudyProjects } from '#lib/data/projects.ts';
 import { NOTES } from '#lib/data/writing.ts';
 import { SITE } from '#lib/data/site.ts';
 
@@ -13,7 +13,7 @@ const BASE_PATHS = [
   '/work',
   '/writing',
   '/cv',
-  ...PROJECTS.map((p) => `/work/${p.slug}`),
+  ...getCaseStudyProjects().map((p) => `/work/${p.slug}`),
   ...NOTES.map((n) => `/writing/${n.slug}`),
 ];
 

@@ -2,19 +2,19 @@ export const en = {
   meta: {
     homeTitle: 'Rodrigo Macieira · Full-Stack Software Engineer | macieira.cc',
     homeDescription:
-      'Rodrigo Macieira (MacieiraPT): Full-stack software engineer in Portugal building TypeScript/Electron desktop tools, C#/.NET + PostgreSQL systems, and lean web software.',
+      'Rodrigo Macieira (MacieiraPT): Software engineer in Portugal building TypeScript/Electron desktop tools, C#/.NET + SQL systems, and cross-platform software across C/C++, Java, Python, Kotlin, and Rust.',
     ogLocale: 'en_GB',
     ogLocaleAlt: 'pt_PT',
     ogImageAlt: 'macieira.cc: Rodrigo Macieira, Full-Stack Software Engineer, Portugal.',
     workTitle: 'Selected Work | macieira.cc',
     workDescription:
-      'Engineering case studies for EmuHub (TypeScript/Electron), SGEEP.Web (.NET 10 + PostgreSQL), and FinSight (ASP.NET Core + PostgreSQL).',
+      'Engineering case studies and project archive covering EmuHub (TypeScript/Electron), SGEEP.Web (.NET 10 + PostgreSQL), and FinSight (ASP.NET Core + PostgreSQL).',
     writingTitle: 'Writing & Engineering Notes | macieira.cc',
     writingDescription:
       'Technical notes on raw WebGL Bayer dithering, crash-safe Electron persistence, and pragmatic full-stack engineering.',
     cvTitle: 'CV · Rodrigo Macieira | macieira.cc',
     cvDescription:
-      'Printable 1-page CV for Rodrigo Macieira: TypeScript, C# / .NET 10, PostgreSQL, SvelteKit, Electron, and raw WebGL.',
+      'Printable 1-page CV for Rodrigo Macieira: C#, TypeScript/JS, SQL, C/C++, Java, Python, Kotlin (Android Studio), and Rust.',
   },
   nav: {
     skip: 'Skip to content',
@@ -35,7 +35,7 @@ export const en = {
     availabilityPill: 'Available for work',
     name: 'Rodrigo Macieira',
     ledeLead:
-      'Full-stack software engineer building TypeScript/Electron desktop tools and C#/.NET + PostgreSQL systems.',
+      'Full-stack software engineer building TypeScript/Electron desktop tools and C#/.NET + SQL systems.',
     ledeSub:
       'Macieira means apple tree in Portuguese, hence the interactive Bayer-dithered apple.',
     primaryCta: 'Selected work',
@@ -47,11 +47,14 @@ export const en = {
   },
   work: {
     sectionLabel: 'Selected Work',
-    heading: 'Three shipped repositories, documented with constraints and trade-offs.',
-    archiveLink: 'All case studies',
-    archiveHeading: 'Selected Work',
+    heading: 'Shipped systems, documented with constraints and trade-offs.',
+    archiveLink: (total: number) => `All work (${total})`,
+    archiveHeading: 'Work & Archive',
     archiveSub:
-      'Engineering breakdowns covering domain constraints, architectural decisions, trade-offs considered, and real source links.',
+      'Selected case studies documenting domain constraints, architecture decisions, and trade-offs, alongside smaller shipped projects.',
+    filterGroupAria: 'Filter projects by domain',
+    filterAll: (n: number) => `All (${n})`,
+    moreProjectsHeading: 'More projects',
     caseStudyLink: 'Case study',
     sourceLink: 'Source',
     releaseLink: 'Release',
@@ -88,27 +91,27 @@ export const en = {
     sectionLabel: 'Background',
     heading: 'Pragmatic systems, clear boundaries.',
     bodyPrimary:
-      'I build desktop applications in TypeScript and Electron, relational web backends in C# / .NET and PostgreSQL, and fast, low-dependency web interfaces with SvelteKit and raw WebGL.',
+      'I build desktop tools in TypeScript and Electron, relational web systems in C# / .NET and SQL, and lean web interfaces with SvelteKit and raw WebGL, backed by a multi-language foundation across C, C++, Java, Python, Kotlin (Android Studio), and recently Rust.',
     bodySecondary:
-      'I prefer explicit contracts, small runtime footprints, and software that handles disk failures, rate limits, and edge cases calmly rather than assuming happy paths.',
+      'I prefer explicit contracts, small runtime footprints, and software that handles disk failures, validation edge cases, and concurrency calmly rather than assuming happy paths.',
     qualificationLabel: 'Qualification',
     qualificationTitle: 'Programador de Informática',
     qualificationMeta: 'EQF Level 4 · Quadro Nacional de Qualificações (SNQ 7382)',
     qualificationBody:
-      'Three-year Portuguese vocational software engineering track completed alongside full secondary education.',
+      'Three-year Portuguese vocational software engineering track covering C/C++, Java, C#, SQL, Python, Android (Kotlin), and web engineering alongside full secondary education.',
     qualificationCta: 'Official syllabus (481040)',
     stackGroups: [
       {
-        label: 'Backend & Data',
-        items: 'C#, .NET 8 / 10 LTS, ASP.NET Core MVC, EF Core, PostgreSQL, Identity RBAC, xUnit + Moq',
+        label: 'Languages',
+        items: 'C#, TypeScript, JavaScript, SQL, C, C++, Java, Python, Kotlin, Rust (recent)',
       },
       {
-        label: 'Frontend & Desktop',
-        items: 'TypeScript, Electron, SvelteKit, Svelte 5, React 19, Accessible HTML & CSS',
+        label: 'Web, Desktop & Mobile',
+        items: 'ASP.NET Core MVC (.NET 8 / 10 LTS), Electron, SvelteKit, React, HTML / CSS, Android Studio (Kotlin)',
       },
       {
-        label: 'Graphics & Infra',
-        items: 'Raw WebGL, GLSL ES shaders, Cloudflare Workers, GitHub Actions CI, Supabase Storage',
+        label: 'Data, Graphics & Infra',
+        items: 'PostgreSQL, EF Core, xUnit + Moq, Raw WebGL / GLSL ES, Cloudflare Workers, GitHub Actions CI, Supabase Storage',
       },
     ],
   },
@@ -139,23 +142,22 @@ export const en = {
     languagesValue: 'Portuguese (Native) · English (Fluent)',
     summaryHeading: 'Profile',
     summaryBody:
-      'Full-stack software engineer in Portugal building cross-platform TypeScript / Electron desktop software, layered C# / .NET 10 + PostgreSQL web systems, and lean, accessible web frontends.',
+      'Full-stack software engineer in Portugal building TypeScript / Electron desktop tools, layered C# / .NET 10 + SQL web systems, and lean web software, with multi-language experience across C, C++, Java, Python, Kotlin (Android Studio), and recently Rust.',
     skillsHeading: 'Technical Stack',
     skillGroups: [
       {
-        label: 'Backend & Data',
-        items:
-          'C# · .NET 8 / 10 LTS · ASP.NET Core MVC · EF Core · PostgreSQL · ASP.NET Identity · xUnit + Moq',
+        label: 'Languages',
+        items: 'C# · TypeScript / JavaScript · SQL · C · C++ · Java · Python · Kotlin · Rust (recent)',
       },
       {
-        label: 'Frontend & Desktop',
+        label: 'Web, Desktop & Mobile',
         items:
-          'TypeScript · Electron · SvelteKit · Svelte 5 · React 19 · Accessible HTML/CSS',
+          'ASP.NET Core MVC (.NET 8 / 10 LTS) · Electron · SvelteKit · React · HTML / CSS · Android Studio (Kotlin)',
       },
       {
-        label: 'Graphics & Delivery',
+        label: 'Data, Graphics & Infra',
         items:
-          'Raw WebGL · GLSL ES · Cloudflare Workers · GitHub Actions CI · Supabase Storage',
+          'PostgreSQL · EF Core · xUnit + Moq · Raw WebGL / GLSL ES · Cloudflare Workers · GitHub Actions CI',
       },
     ],
     projectsHeading: 'Selected Engineering Work',

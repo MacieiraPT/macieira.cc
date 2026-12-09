@@ -8,11 +8,18 @@
   let { data } = $props();
   let project = $derived(data.project);
   let nextProject = $derived(data.nextProject);
+
+  let seoTitle = $derived(
+    project.seoTitle?.[i18n.lang] ?? `${project.title} | macieira.cc`
+  );
+  let seoDescription = $derived(
+    project.seoDescription?.[i18n.lang] ?? project.summary[i18n.lang]
+  );
 </script>
 
 <SeoHead
-  title={project.seoTitle[i18n.lang]}
-  description={project.seoDescription[i18n.lang]}
+  title={seoTitle}
+  description={seoDescription}
   path={`/work/${project.slug}`}
   ogType="article"
 />
@@ -55,11 +62,7 @@
 
     {#if project.screenshot}
       <div class="case-study__visual">
-        <ProjectVisual
-          slug={project.slug}
-          screenshot={project.screenshot}
-          screenshotAlt={project.screenshotAlt?.[i18n.lang]}
-        />
+        <ProjectVisual {project} />
       </div>
     {/if}
   </header>
@@ -113,40 +116,50 @@
     </section>
   {/if}
 
-  <section class="narrative-pair">
-    <div class="narrative-block">
-      <h2 class="narrative-block__h">{i18n.t.work.problemHeading}</h2>
-      <p class="prose">{project.problem[i18n.lang]}</p>
-    </div>
-    <div class="narrative-block">
-      <h2 class="narrative-block__h">{i18n.t.work.constraintsHeading}</h2>
-      <p class="prose">{project.constraints[i18n.lang]}</p>
-    </div>
-  </section>
+  {#if project.problem || project.constraints}
+    <section class="narrative-pair">
+      {#if project.problem}
+        <div class="narrative-block">
+          <h2 class="narrative-block__h">{i18n.t.work.problemHeading}</h2>
+          <p class="prose">{project.problem[i18n.lang]}</p>
+        </div>
+      {/if}
+      {#if project.constraints}
+        <div class="narrative-block">
+          <h2 class="narrative-block__h">{i18n.t.work.constraintsHeading}</h2>
+          <p class="prose">{project.constraints[i18n.lang]}</p>
+        </div>
+      {/if}
+    </section>
+  {/if}
 
-  <section class="decisions" aria-labelledby="decisions-title">
-    <div class="section__head">
-      <p class="section-label">{i18n.t.work.architectureLabel}</p>
-      <h2 class="h2" id="decisions-title">{i18n.t.work.decisionsHeading}</h2>
-    </div>
+  {#if project.decisions?.length}
+    <section class="decisions" aria-labelledby="decisions-title">
+      <div class="section__head">
+        <p class="section-label">{i18n.t.work.architectureLabel}</p>
+        <h2 class="h2" id="decisions-title">{i18n.t.work.decisionsHeading}</h2>
+      </div>
 
-    <figure class="diagram-figure">
-      <ProjectVisual slug={project.slug} />
-      <figcaption class="mono">{i18n.t.work.diagramCaption}</figcaption>
-    </figure>
+      {#if project.schematic}
+        <figure class="diagram-figure">
+          <ProjectVisual {project} preferSchematic />
+          <figcaption class="mono">{i18n.t.work.diagramCaption}</figcaption>
+        </figure>
+      {/if}
 
-    <div class="decisions__grid">
-      {#each project.decisions as item, index}
-        <article class="decision-card">
-          <p class="decision-card__idx mono">0{index + 1}</p>
-          <h3 class="decision-card__title">{item.title[i18n.lang]}</h3>
-          <p class="decision-card__body">{item.body[i18n.lang]}</p>
-        </article>
-      {/each}
-    </div>
-  </section>
+      <div class="decisions__grid">
+        {#each project.decisions as item, index}
+          <article class="decision-card">
+            <p class="decision-card__idx mono">0{index + 1}</p>
+            <h3 class="decision-card__title">{item.title[i18n.lang]}</h3>
+            <p class="decision-card__body">{item.body[i18n.lang]}</p>
+          </article>
+        {/each}
+      </div>
+    </section>
+  {/if}
 
-  {#if project.tradeoffs.length}
+  {#if project.tradeoffs?.length}
     <section class="tradeoffs" aria-labelledby="tradeoffs-title">
       <h2 class="narrative-block__h" id="tradeoffs-title">{i18n.t.work.tradeoffsHeading}</h2>
       <div class="tradeoffs__grid">
@@ -191,16 +204,18 @@
     </div>
   </section>
 
-  <nav class="next-nav" aria-label={i18n.t.work.nextProject}>
-    <a class="next-card" href={i18n.href(`/work/${nextProject.slug}`)}>
-      <span class="section-label">{i18n.t.work.nextProject}</span>
-      <span class="next-card__row">
-        <span class="next-card__title">{nextProject.title}</span>
-        <Icons name="arrow-up-right" />
-      </span>
-      <span class="next-card__sub">{nextProject.headline[i18n.lang]}</span>
-    </a>
-  </nav>
+  {#if nextProject && nextProject.slug !== project.slug}
+    <nav class="next-nav" aria-label={i18n.t.work.nextProject}>
+      <a class="next-card" href={i18n.href(`/work/${nextProject.slug}`)}>
+        <span class="section-label">{i18n.t.work.nextProject}</span>
+        <span class="next-card__row">
+          <span class="next-card__title">{nextProject.title}</span>
+          <Icons name="arrow-up-right" />
+        </span>
+        <span class="next-card__sub">{nextProject.headline[i18n.lang]}</span>
+      </a>
+    </nav>
+  {/if}
 </article>
 
 <style>

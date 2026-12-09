@@ -1,4 +1,6 @@
-export type ProjectCategory = 'desktop' | 'dotnet';
+export type ProjectCategory = 'desktop' | 'web' | 'systems' | 'mobile' | 'graphics';
+
+export type ProjectSchematicId = 'emuhub' | 'sgeep' | 'finsight';
 
 export interface LocalizedText {
   en: string;
@@ -26,37 +28,52 @@ export function resolveText(value: string | LocalizedText, lang: 'en' | 'pt'): s
 }
 
 export interface Project {
-  slug: 'emuhub' | 'sgeep' | 'finsight';
+  /** URL slug for /work/[slug] (any unique URL-safe identifier) */
+  slug: string;
   title: string;
   year: string;
   category: ProjectCategory;
   categoryLabel: LocalizedText;
+  /** Pin to homepage Selected Work (keep 3 or 4 featured for clean grid balance) */
+  featured?: boolean;
+  /** Set false for smaller repos/experiments that link directly to GitHub without a /work/[slug] page */
+  hasCaseStudy?: boolean;
   role: LocalizedText;
   repoUrl: string;
   repoName: string;
   releaseUrl?: string;
   releaseLabel?: string;
   liveUrl?: string;
-  /** Optional path under /assets/projects/... for real app screenshot */
+  /** Optional real app screenshot path under /assets/projects/... */
   screenshot?: string;
   screenshotAlt?: LocalizedText;
+  /** Optional bespoke architecture schematic ID; falls back to an auto-generated card when omitted */
+  schematic?: ProjectSchematicId;
   license: string;
   headline: LocalizedText;
   summary: LocalizedText;
-  problem: LocalizedText;
-  constraints: LocalizedText;
+  problem?: LocalizedText;
+  constraints?: LocalizedText;
   stack: string[];
   /** True measured runtime/build benchmarks (only populated where actually benchmarked) */
   measuredMetrics?: ProjectHighlight[];
   /** Concise factual architecture highlights shown on cards, overview, and CV */
   highlights: ProjectHighlight[];
-  decisions: ProjectDecision[];
-  tradeoffs: ProjectDecision[];
+  decisions?: ProjectDecision[];
+  tradeoffs?: ProjectDecision[];
   codeSample?: ProjectCodeSample;
   outcomes: LocalizedText;
-  seoTitle: LocalizedText;
-  seoDescription: LocalizedText;
+  seoTitle?: LocalizedText;
+  seoDescription?: LocalizedText;
 }
+
+export const CATEGORY_LABELS: Record<ProjectCategory, LocalizedText> = {
+  desktop: { en: 'Desktop', pt: 'Desktop' },
+  web: { en: 'Web & Backend', pt: 'Web e Backend' },
+  systems: { en: 'Systems & CLI', pt: 'Sistemas e CLI' },
+  mobile: { en: 'Mobile', pt: 'Mobile' },
+  graphics: { en: 'Graphics', pt: 'Gráficos' },
+};
 
 export const PROJECTS: Project[] = [
   {
@@ -68,6 +85,9 @@ export const PROJECTS: Project[] = [
       en: 'Desktop · TypeScript & Electron',
       pt: 'Desktop · TypeScript e Electron',
     },
+    featured: true,
+    hasCaseStudy: true,
+    schematic: 'emuhub',
     role: {
       en: 'Sole developer · TypeScript & Electron',
       pt: 'Programador único · TypeScript e Electron',
@@ -238,11 +258,14 @@ private async writeAtomic(data: T): Promise<void> {
     slug: 'sgeep',
     title: 'SGEEP.Web',
     year: '2026',
-    category: 'dotnet',
+    category: 'web',
     categoryLabel: {
       en: 'Full-Stack Web · .NET 10',
       pt: 'Web Full-Stack · .NET 10',
     },
+    featured: true,
+    hasCaseStudy: true,
+    schematic: 'sgeep',
     role: {
       en: 'Sole developer · C# / .NET 10 / PostgreSQL',
       pt: 'Programador único · C# / .NET 10 / PostgreSQL',
@@ -373,11 +396,14 @@ private async writeAtomic(data: T): Promise<void> {
     slug: 'finsight',
     title: 'FinSight',
     year: '2026',
-    category: 'dotnet',
+    category: 'web',
     categoryLabel: {
       en: 'Full-Stack Web · .NET 8',
       pt: 'Web Full-Stack · .NET 8',
     },
+    featured: true,
+    hasCaseStudy: true,
+    schematic: 'finsight',
     role: {
       en: 'Sole developer · C# / .NET 8 / PostgreSQL 16',
       pt: 'Programador único · C# / .NET 8 / PostgreSQL 16',
@@ -505,12 +531,26 @@ private async writeAtomic(data: T): Promise<void> {
   },
 ];
 
+export function hasCaseStudyPage(project: Project): boolean {
+  return project.hasCaseStudy !== false && Boolean(project.decisions?.length);
+}
+
+export function getFeaturedProjects(limit = 4): Project[] {
+  const pinned = PROJECTS.filter((p) => p.featured);
+  return (pinned.length > 0 ? pinned : PROJECTS).slice(0, limit);
+}
+
+export function getCaseStudyProjects(): Project[] {
+  return PROJECTS.filter(hasCaseStudyPage);
+}
+
 export function getProjectBySlug(slug: string): Project | undefined {
-  return PROJECTS.find((p) => p.slug === slug);
+  return PROJECTS.find((p) => p.slug === slug && hasCaseStudyPage(p));
 }
 
 export function getNextProject(slug: string): Project {
-  const index = PROJECTS.findIndex((p) => p.slug === slug);
-  if (index === -1) return PROJECTS[0];
-  return PROJECTS[(index + 1) % PROJECTS.length];
+  const caseStudies = getCaseStudyProjects();
+  const index = caseStudies.findIndex((p) => p.slug === slug);
+  if (index === -1) return caseStudies[0];
+  return caseStudies[(index + 1) % caseStudies.length];
 }

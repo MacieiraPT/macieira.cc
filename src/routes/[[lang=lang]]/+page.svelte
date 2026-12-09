@@ -1,12 +1,20 @@
 <script lang="ts">
   import { SITE } from '#lib/data/site.ts';
   import { i18n } from '#lib/i18n/index.svelte.ts';
-  import { PROJECTS, resolveText } from '#lib/data/projects.ts';
+  import {
+    PROJECTS,
+    getFeaturedProjects,
+    hasCaseStudyPage,
+    resolveText,
+  } from '#lib/data/projects.ts';
   import { NOTES } from '#lib/data/writing.ts';
   import SeoHead from '#lib/components/SeoHead.svelte';
   import RetroAppleCanvas from '#lib/components/RetroAppleCanvas.svelte';
   import ProjectVisual from '#lib/components/ProjectVisual.svelte';
   import Icons from '#lib/components/Icons.svelte';
+
+  const featuredProjects = getFeaturedProjects(4);
+  const leadFeatured = featuredProjects.length % 2 === 1;
 
   let canonicalUrl = $derived(i18n.lang === 'pt' ? `${SITE.origin}/pt` : `${SITE.origin}/`);
 
@@ -76,7 +84,7 @@
   </div>
 </section>
 
-<!-- SELECTED WORK -->
+<!-- SELECTED WORK (curated featured subset, orphan-proof 1/2/3/4 grid) -->
 <section class="section wrap" id="work" aria-labelledby="work-heading">
   <div class="section__head section-row">
     <div class="section-row__copy">
@@ -84,26 +92,26 @@
       <h2 class="h2" id="work-heading">{i18n.t.work.heading}</h2>
     </div>
     <a class="inline-link mono" href={i18n.href('/work')}>
-      <span>{i18n.t.work.archiveLink}</span>
+      <span>{i18n.t.work.archiveLink(PROJECTS.length)}</span>
       <Icons name="arrow-up-right" class="icon icon--sm" />
     </a>
   </div>
 
   <div class="work-grid">
-    {#each PROJECTS as project, index (project.slug)}
-      {@const featured = index === 0}
+    {#each featuredProjects as project, index (project.slug)}
+      {@const featured = leadFeatured && index === 0}
+      {@const hasStudy = hasCaseStudyPage(project)}
+      {@const primaryHref = hasStudy ? i18n.href(`/work/${project.slug}`) : project.repoUrl}
       <article class="project-card" class:project-card--featured={featured}>
         <a
           class="project-card__visual"
-          href={i18n.href(`/work/${project.slug}`)}
+          href={primaryHref}
+          target={hasStudy ? undefined : '_blank'}
+          rel={hasStudy ? undefined : 'noopener'}
           tabindex="-1"
           aria-hidden="true"
         >
-          <ProjectVisual
-            slug={project.slug}
-            screenshot={project.screenshot}
-            screenshotAlt={project.screenshotAlt?.[i18n.lang]}
-          />
+          <ProjectVisual {project} />
         </a>
 
         <div class="project-card__body">
@@ -113,13 +121,19 @@
           </div>
 
           <h3 class="project-card__title">
-            <a href={i18n.href(`/work/${project.slug}`)}>{project.title}</a>
+            <a
+              href={primaryHref}
+              target={hasStudy ? undefined : '_blank'}
+              rel={hasStudy ? undefined : 'noopener'}
+            >
+              {project.title}
+            </a>
           </h3>
 
           <p class="project-card__summary">{project.summary[i18n.lang]}</p>
 
           <dl class="project-card__facts">
-            {#each project.highlights as item}
+            {#each project.highlights.slice(0, 3) as item}
               <div>
                 <dt class="mono">{resolveText(item.value, i18n.lang)}</dt>
                 <dd>{item.label[i18n.lang]}</dd>
@@ -128,13 +142,26 @@
           </dl>
 
           <div class="project-card__links">
-            <a
-              class="project-link project-link--primary mono"
-              href={i18n.href(`/work/${project.slug}`)}
-            >
-              <span>{i18n.t.work.caseStudyLink}</span>
-              <Icons name="arrow-up-right" class="icon icon--sm" />
-            </a>
+            {#if hasStudy}
+              <a
+                class="project-link project-link--primary mono"
+                href={i18n.href(`/work/${project.slug}`)}
+              >
+                <span>{i18n.t.work.caseStudyLink}</span>
+                <Icons name="arrow-up-right" class="icon icon--sm" />
+              </a>
+            {:else}
+              <a
+                class="project-link project-link--primary mono"
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener"
+              >
+                <Icons name="github" size={14} />
+                <span>{project.repoName}</span>
+                <Icons name="arrow-up-right" class="icon icon--sm" />
+              </a>
+            {/if}
 
             <div class="project-card__ext">
               {#if project.releaseUrl}
@@ -148,10 +175,12 @@
                   <span>{project.releaseLabel ?? i18n.t.work.releaseLink}</span>
                 </a>
               {/if}
-              <a class="project-link mono" href={project.repoUrl} target="_blank" rel="noopener">
-                <Icons name="github" size={14} />
-                <span>{i18n.t.work.sourceLink}</span>
-              </a>
+              {#if hasStudy}
+                <a class="project-link mono" href={project.repoUrl} target="_blank" rel="noopener">
+                  <Icons name="github" size={14} />
+                  <span>{i18n.t.work.sourceLink}</span>
+                </a>
+              {/if}
             </div>
           </div>
         </div>

@@ -4,19 +4,19 @@ export const pt = {
   meta: {
     homeTitle: 'Rodrigo Macieira · Programador Full-Stack | macieira.cc',
     homeDescription:
-      'Rodrigo Macieira (MacieiraPT): programador full-stack em Portugal. Aplicações desktop TypeScript/Electron, sistemas C#/.NET + PostgreSQL e software web leve.',
+      'Rodrigo Macieira (MacieiraPT): programador full-stack em Portugal. Aplicações desktop TypeScript/Electron, sistemas C#/.NET + SQL e desenvolvimento em C/C++, Java, Python, Kotlin e Rust.',
     ogLocale: 'pt_PT',
     ogLocaleAlt: 'en_GB',
     ogImageAlt: 'macieira.cc: Rodrigo Macieira, Programador Full-Stack, Portugal.',
     workTitle: 'Projetos Escolhidos | macieira.cc',
     workDescription:
-      'Estudos de caso técnicos do EmuHub (TypeScript/Electron), SGEEP.Web (.NET 10 + PostgreSQL) e FinSight (ASP.NET Core + PostgreSQL).',
+      'Estudos de caso e arquivo de projetos incluindo EmuHub (TypeScript/Electron), SGEEP.Web (.NET 10 + PostgreSQL) e FinSight (ASP.NET Core + PostgreSQL).',
     writingTitle: 'Notas Técnicas | macieira.cc',
     writingDescription:
       'Notas de engenharia sobre WebGL nativo com dithering Bayer, persistência segura em Electron e desenvolvimento full-stack.',
     cvTitle: 'Currículo · Rodrigo Macieira | macieira.cc',
     cvDescription:
-      'Currículo técnico de 1 página de Rodrigo Macieira: TypeScript, C# / .NET 10, PostgreSQL, SvelteKit, Electron e WebGL nativo.',
+      'Currículo técnico de 1 página de Rodrigo Macieira: C#, TypeScript/JS, SQL, C/C++, Java, Python, Kotlin (Android Studio) e Rust.',
   },
   nav: {
     skip: 'Saltar para o conteúdo',
@@ -37,7 +37,7 @@ export const pt = {
     availabilityPill: 'Disponível para propostas',
     name: 'Rodrigo Macieira',
     ledeLead:
-      'Programador full-stack dedicado a aplicações desktop em TypeScript/Electron e sistemas web em C#/.NET com PostgreSQL.',
+      'Programador full-stack dedicado a aplicações desktop em TypeScript/Electron e sistemas web em C#/.NET com SQL.',
     ledeSub:
       'Macieira dá nome ao domínio e explica a maçã 3D interativa com dithering Bayer.',
     primaryCta: 'Projetos escolhidos',
@@ -49,11 +49,14 @@ export const pt = {
   },
   work: {
     sectionLabel: 'Projetos Escolhidos',
-    heading: 'Três repositórios publicados, com restrições e compromissos documentados.',
-    archiveLink: 'Todos os projetos',
-    archiveHeading: 'Projetos Escolhidos',
+    heading: 'Sistemas publicados, com restrições e compromissos documentados.',
+    archiveLink: (total: number) => `Todos os projetos (${total})`,
+    archiveHeading: 'Projetos e Arquivo',
     archiveSub:
-      'Análises de engenharia sobre restrições de domínio, decisões arquiteturais, alternativas descartadas e acesso direto ao código.',
+      'Estudos de caso detalhados sobre restrições, arquitetura e alternativas ponderadas, junto de outros projetos publicados.',
+    filterGroupAria: 'Filtrar projetos por domínio',
+    filterAll: (n: number) => `Todos (${n})`,
+    moreProjectsHeading: 'Outros projetos',
     caseStudyLink: 'Estudo de caso',
     sourceLink: 'Código',
     releaseLink: 'Versão',
@@ -90,27 +93,27 @@ export const pt = {
     sectionLabel: 'Percurso',
     heading: 'Sistemas pragmáticos, fronteiras claras.',
     bodyPrimary:
-      'Desenvolvo aplicações desktop em TypeScript e Electron, backends relacionais em C# / .NET com PostgreSQL e interfaces web leves com SvelteKit e WebGL nativo.',
+      'Desenvolvo aplicações desktop em TypeScript e Electron, sistemas relacionais em C# / .NET com SQL e interfaces web leves com SvelteKit e WebGL nativo, apoiado numa base multi-linguagem em C, C++, Java, Python, Kotlin (Android Studio) e, recentemente, Rust.',
     bodySecondary:
-      'Prefiro contratos explícitos, poucas dependências em runtime e software preparado para falhas de disco, limites de rede e casos limite.',
+      'Prefiro contratos explícitos, poucas dependências em runtime e software preparado para falhas de disco, validações exigentes e casos limite.',
     qualificationLabel: 'Qualificação',
     qualificationTitle: 'Programador de Informática',
     qualificationMeta: 'QNQ Nível 4 (EQF 4) · Catálogo Nacional de Qualificações (SNQ 7382)',
     qualificationBody:
-      'Curso profissional de desenvolvimento de software concluído em três anos em paralelo com o ensino secundário.',
+      'Curso profissional de desenvolvimento de software concluído em três anos (C/C++, Java, C#, SQL, Python, Android em Kotlin e web) em paralelo com o ensino secundário.',
     qualificationCta: 'Referencial oficial (481040)',
     stackGroups: [
       {
-        label: 'Backend e Dados',
-        items: 'C#, .NET 8 / 10 LTS, ASP.NET Core MVC, EF Core, PostgreSQL, Identity RBAC, xUnit + Moq',
+        label: 'Linguagens',
+        items: 'C#, TypeScript, JavaScript, SQL, C, C++, Java, Python, Kotlin, Rust (recente)',
       },
       {
-        label: 'Frontend e Desktop',
-        items: 'TypeScript, Electron, SvelteKit, Svelte 5, React 19, HTML e CSS acessíveis',
+        label: 'Web, Desktop e Mobile',
+        items: 'ASP.NET Core MVC (.NET 8 / 10 LTS), Electron, SvelteKit, React, HTML / CSS, Android Studio (Kotlin)',
       },
       {
-        label: 'Gráficos e Infra',
-        items: 'WebGL Nativo, Shaders GLSL ES, Cloudflare Workers, GitHub Actions CI, Supabase Storage',
+        label: 'Dados, Gráficos e Infra',
+        items: 'PostgreSQL, EF Core, xUnit + Moq, WebGL Nativo / GLSL ES, Cloudflare Workers, GitHub Actions CI, Supabase Storage',
       },
     ],
   },
@@ -141,23 +144,22 @@ export const pt = {
     languagesValue: 'Português (Nativo) · Inglês (Fluente)',
     summaryHeading: 'Perfil',
     summaryBody:
-      'Programador full-stack em Portugal dedicado a software desktop multiplataforma em TypeScript / Electron, sistemas web em camadas com C# / .NET 10 e PostgreSQL, e frontends leves e acessíveis.',
+      'Programador full-stack em Portugal dedicado a aplicações desktop TypeScript / Electron, sistemas web em camadas com C# / .NET 10 e SQL e software web leve, com base multi-linguagem em C, C++, Java, Python, Kotlin (Android Studio) e, recentemente, Rust.',
     skillsHeading: 'Stack Técnica',
     skillGroups: [
       {
-        label: 'Backend e Dados',
-        items:
-          'C# · .NET 8 / 10 LTS · ASP.NET Core MVC · EF Core · PostgreSQL · ASP.NET Identity · xUnit + Moq',
+        label: 'Linguagens',
+        items: 'C# · TypeScript / JavaScript · SQL · C · C++ · Java · Python · Kotlin · Rust (recente)',
       },
       {
-        label: 'Frontend e Desktop',
+        label: 'Web, Desktop e Mobile',
         items:
-          'TypeScript · Electron · SvelteKit · Svelte 5 · React 19 · HTML/CSS acessível',
+          'ASP.NET Core MVC (.NET 8 / 10 LTS) · Electron · SvelteKit · React · HTML / CSS · Android Studio (Kotlin)',
       },
       {
-        label: 'Gráficos e Entrega',
+        label: 'Dados, Gráficos e Infra',
         items:
-          'WebGL Nativo · GLSL ES · Cloudflare Workers · GitHub Actions CI · Supabase Storage',
+          'PostgreSQL · EF Core · xUnit + Moq · WebGL Nativo / GLSL ES · Cloudflare Workers · GitHub Actions CI',
       },
     ],
     projectsHeading: 'Projetos Principais',
