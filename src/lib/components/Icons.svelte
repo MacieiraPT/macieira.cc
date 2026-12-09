@@ -10,7 +10,10 @@
     | 'file-text'
     | 'printer'
     | 'menu'
-    | 'close';
+    | 'close'
+    | 'sun'
+    | 'moon'
+    | 'download';
 
   interface Props {
     name: IconName;
@@ -31,7 +34,7 @@
     aria-hidden="true"
   >
     <rect x="7" y="1" width="2" height="2" fill="var(--bark)" />
-    <rect x="9" y="2" width="3" height="2" fill="var(--acid)" />
+    <rect x="9" y="2" width="3" height="2" fill="var(--leaf-mid)" />
     <rect x="10" y="1" width="2" height="1" fill="var(--leaf-mid)" />
     <rect x="4" y="4" width="3" height="1" fill="var(--apple)" />
     <rect x="9" y="4" width="3" height="1" fill="var(--apple)" />
@@ -192,5 +195,53 @@
     aria-hidden="true"
   >
     <path d="M6 6l12 12M18 6 6 18" />
+  </svg>
+{:else if name === 'sun'}
+  <svg
+    class={className}
+    width={size ?? 16}
+    height={size ?? 16}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+  </svg>
+{:else if name === 'moon'}
+  <svg
+    class={className}
+    width={size ?? 16}
+    height={size ?? 16}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+  </svg>
+{:else if name === 'download'}
+  <svg
+    class={className}
+    width={size ?? 16}
+    height={size ?? 16}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <polyline points="7 10 12 15 17 10" />
+    <line x1="12" y1="15" x2="12" y2="3" />
   </svg>
 {/if}

@@ -1,7 +1,7 @@
 {
   "name": "macieira.cc | Rodrigo Macieira",
   "short_name": "macieira",
-  "description": "Full-stack and creative web developer in Portugal. Interactive WebGL graphics, TypeScript desktop apps, and C#/.NET systems.",
+  "description": "Full-stack software engineer in Portugal. TypeScript/Electron desktop tools, C#/.NET + PostgreSQL systems, and lean web software.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

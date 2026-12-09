@@ -1,20 +1,9 @@
 <script lang="ts">
   import { i18n } from '#lib/i18n/index.svelte.ts';
-  import { PROJECTS, resolveText, type ProjectCategory } from '#lib/data/projects.ts';
+  import { PROJECTS, resolveText } from '#lib/data/projects.ts';
   import SeoHead from '#lib/components/SeoHead.svelte';
   import ProjectVisual from '#lib/components/ProjectVisual.svelte';
   import Icons from '#lib/components/Icons.svelte';
-
-  type Filter = 'all' | ProjectCategory;
-
-  let activeFilter = $state<Filter>('all');
-
-  let desktopCount = $derived(PROJECTS.filter((p) => p.category === 'desktop').length);
-  let dotnetCount = $derived(PROJECTS.filter((p) => p.category === 'dotnet').length);
-
-  let filteredProjects = $derived(
-    activeFilter === 'all' ? PROJECTS : PROJECTS.filter((p) => p.category === activeFilter)
-  );
 </script>
 
 <SeoHead
@@ -25,43 +14,13 @@
 
 <section class="archive wrap">
   <header class="archive__head">
-    <p class="section-label">{i18n.t.work.filterTitle}</p>
-    <h1 class="archive__title">{i18n.t.work.filterHeading}</h1>
-    <p class="prose">{i18n.t.work.filterSub}</p>
-
-    <div class="filters" role="group" aria-label={i18n.t.work.filterGroupAria}>
-      <button
-        type="button"
-        class="filter-btn mono"
-        class:is-active={activeFilter === 'all'}
-        aria-pressed={activeFilter === 'all'}
-        onclick={() => (activeFilter = 'all')}
-      >
-        {i18n.t.work.filterAll(PROJECTS.length)}
-      </button>
-      <button
-        type="button"
-        class="filter-btn mono"
-        class:is-active={activeFilter === 'desktop'}
-        aria-pressed={activeFilter === 'desktop'}
-        onclick={() => (activeFilter = 'desktop')}
-      >
-        {i18n.t.work.filterDesktop(desktopCount)}
-      </button>
-      <button
-        type="button"
-        class="filter-btn mono"
-        class:is-active={activeFilter === 'dotnet'}
-        aria-pressed={activeFilter === 'dotnet'}
-        onclick={() => (activeFilter = 'dotnet')}
-      >
-        {i18n.t.work.filterDotnet(dotnetCount)}
-      </button>
-    </div>
+    <p class="section-label">{i18n.t.work.sectionLabel}</p>
+    <h1 class="archive__title">{i18n.t.work.archiveHeading}</h1>
+    <p class="prose">{i18n.t.work.archiveSub}</p>
   </header>
 
   <div class="archive__list">
-    {#each filteredProjects as project (project.slug)}
+    {#each PROJECTS as project (project.slug)}
       <article class="archive-card">
         <a
           class="archive-card__visual"
@@ -69,13 +28,17 @@
           tabindex="-1"
           aria-hidden="true"
         >
-          <ProjectVisual slug={project.slug} />
+          <ProjectVisual
+            slug={project.slug}
+            screenshot={project.screenshot}
+            screenshotAlt={project.screenshotAlt?.[i18n.lang]}
+          />
         </a>
 
         <div class="archive-card__content">
           <div class="archive-card__meta mono">
-            <span>{project.year} · {project.categoryLabel[i18n.lang]}</span>
-            <span>{project.license}</span>
+            <span>{project.categoryLabel[i18n.lang]}</span>
+            <span>{project.year} · {project.license}</span>
           </div>
 
           <h2 class="archive-card__title">
@@ -85,11 +48,11 @@
           <p class="archive-card__headline">{project.headline[i18n.lang]}</p>
           <p class="archive-card__summary">{project.summary[i18n.lang]}</p>
 
-          <dl class="archive-card__metrics">
-            {#each project.metrics.slice(0, 3) as metric}
+          <dl class="archive-card__facts">
+            {#each project.highlights as item}
               <div>
-                <dt class="mono">{resolveText(metric.value, i18n.lang)}</dt>
-                <dd>{metric.label[i18n.lang]}</dd>
+                <dt class="mono">{resolveText(item.value, i18n.lang)}</dt>
+                <dd>{item.label[i18n.lang]}</dd>
               </div>
             {/each}
           </dl>
@@ -105,6 +68,12 @@
               <span>{i18n.t.work.caseStudyLink}</span>
               <Icons name="arrow-up-right" class="icon icon--sm" />
             </a>
+            {#if project.releaseUrl}
+              <a class="btn btn--ghost" href={project.releaseUrl} target="_blank" rel="noopener">
+                <Icons name="download" class="icon icon--sm" />
+                <span>{project.releaseLabel ?? i18n.t.work.releaseLink}</span>
+              </a>
+            {/if}
             <a class="btn btn--ghost" href={project.repoUrl} target="_blank" rel="noopener">
               <Icons name="github" />
               <span>{project.repoName}</span>
@@ -120,57 +89,21 @@
   .archive {
     padding-block: clamp(2.5rem, 6vh, 4.5rem) var(--section-y);
     display: grid;
-    gap: clamp(2.5rem, 5vh, 4rem);
+    gap: clamp(2.25rem, 5vh, 3.5rem);
   }
 
   .archive__head {
     display: grid;
     justify-items: start;
-    gap: 1rem;
+    gap: 0.85rem;
   }
 
   .archive__title {
-    font-size: clamp(2.1rem, 4.8vw, 4rem);
+    font-size: clamp(2.1rem, 4.6vw, 3.6rem);
     font-weight: 800;
     font-variation-settings: 'wdth' 112;
-    line-height: 1;
+    line-height: 1.02;
     letter-spacing: -0.035em;
-  }
-
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
-  }
-
-  :global(html.no-js) .filters {
-    display: none;
-  }
-
-  .filter-btn {
-    min-height: 36px;
-    padding: 0.48rem 0.95rem;
-    border-radius: 999px;
-    border: 1px solid var(--line-strong);
-    color: var(--ink-dim);
-    cursor: pointer;
-    transition:
-      background-color 0.2s var(--ease-out),
-      color 0.2s var(--ease-out),
-      border-color 0.2s var(--ease-out);
-  }
-
-  .filter-btn:hover {
-    color: var(--ink);
-    border-color: var(--ink);
-  }
-
-  .filter-btn.is-active {
-    background: var(--acid);
-    border-color: var(--acid);
-    color: var(--acid-ink);
-    font-weight: 600;
   }
 
   .archive__list {
@@ -206,14 +139,16 @@
   }
 
   .archive-card__title {
-    font-size: clamp(1.45rem, 2.4vw, 2.15rem);
+    font-size: clamp(1.45rem, 2.4vw, 2rem);
     font-weight: 700;
     letter-spacing: -0.025em;
     line-height: 1.1;
   }
 
   .archive-card__title a:hover {
-    color: var(--acid);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
   }
 
   .archive-card__headline {
@@ -223,26 +158,26 @@
 
   .archive-card__summary {
     color: var(--ink-dim);
-    font-size: 0.96rem;
+    font-size: 0.95rem;
   }
 
-  .archive-card__metrics {
+  .archive-card__facts {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.85rem;
-    padding-block: 0.9rem;
+    padding-block: 0.85rem;
     border-block: 1px solid var(--line);
   }
 
-  .archive-card__metrics dt {
-    color: var(--acid);
+  .archive-card__facts dt {
+    color: var(--ink);
     font-weight: 600;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
   }
 
-  .archive-card__metrics dd {
+  .archive-card__facts dd {
     color: var(--ink-dim);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     margin-top: 0.2rem;
   }
 
@@ -253,18 +188,18 @@
   }
 
   .archive-card__tags li {
-    padding: 0.24rem 0.58rem;
+    padding: 0.22rem 0.56rem;
     border-radius: 999px;
     border: 1px solid var(--line);
     color: var(--ink-dim);
-    font-size: 0.7rem;
+    font-size: 0.68rem;
   }
 
   .archive-card__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.65rem;
-    margin-top: 0.35rem;
+    gap: 0.6rem;
+    margin-top: 0.25rem;
   }
 
   @media (max-width: 960px) {
@@ -274,7 +209,7 @@
   }
 
   @media (max-width: 600px) {
-    .archive-card__metrics {
+    .archive-card__facts {
       grid-template-columns: 1fr;
     }
   }

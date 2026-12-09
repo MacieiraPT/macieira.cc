@@ -15,92 +15,27 @@
   });
 
   onMount(() => {
-    workbench.syncFromClient();
+    const stopThemeSync = workbench.syncFromClient();
 
-    const SECTION_MAP: Record<string, string> = {
-      '1': 'work',
-      '2': 'background',
-      '3': 'github',
-    };
+    // Non-blocking fallback for legacy ?lang=pt / ?lang=en bookmarks on static assets
+    const params = new URLSearchParams(window.location.search);
+    const qLang = params.get('lang')?.slice(0, 2).toLowerCase();
+    if (qLang === 'pt' || qLang === 'en') {
+      params.delete('lang');
+      const qs = params.toString();
+      const targetBase = i18n.href(window.location.pathname, qLang);
+      const target = `${targetBase}${qs ? `?${qs}` : ''}${window.location.hash}`;
+      goto(target, { replaceState: true });
+    }
 
-    const scrollBehavior = (): ScrollBehavior =>
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-
-    const isInteractiveFocus = (target: HTMLElement | null): boolean => {
-      if (!target) return false;
-      const tag = target.tagName;
-      if (
-        tag === 'INPUT' ||
-        tag === 'TEXTAREA' ||
-        tag === 'SELECT' ||
-        tag === 'BUTTON' ||
-        tag === 'A' ||
-        target.isContentEditable
-      ) {
-        return true;
-      }
-      return Boolean(target.closest('button, a, [role="tab"], [role="button"]'));
-    };
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (isInteractiveFocus(e.target as HTMLElement | null)) return;
-
-      const key = e.key.toLowerCase();
-
-      if (key === '4') {
-        e.preventDefault();
-        document.getElementById('contact')?.scrollIntoView({
-          behavior: scrollBehavior(),
-          block: 'start',
-        });
-        return;
-      }
-
-      if (key === '5') {
-        e.preventDefault();
-        goto(i18n.href('/cv'));
-        return;
-      }
-
-      if (key in SECTION_MAP) {
-        e.preventDefault();
-        const id = SECTION_MAP[key];
-        if (i18n.isHome) {
-          document.getElementById(id)?.scrollIntoView({
-            behavior: scrollBehavior(),
-            block: 'start',
-          });
-        } else if (key === '1') {
-          goto(i18n.href('/work'));
-        } else {
-          goto(i18n.href(`/#${id}`));
-        }
-        return;
-      }
-
-      if (key === 'p') {
-        const next = workbench.cycleTheme();
-        workbench.showToast(i18n.t.nav.themeToast(next.label));
-      } else if (key === 'b' && i18n.isHome) {
-        const nextMode = workbench.toggleMode();
-        const label = nextMode === '16bit' ? i18n.t.hero.shaderMode16 : i18n.t.hero.shaderMode8;
-        workbench.showToast(i18n.t.nav.modeToast(label));
-      } else if (key === 'r' && i18n.isHome) {
-        workbench.triggerSpin();
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
     return () => {
-      window.removeEventListener('keydown', onKeyDown);
+      stopThemeSync();
     };
   });
 </script>
 
 <div class="atmosphere" aria-hidden="true">
   <div class="atmosphere__glow"></div>
-  <div class="atmosphere__grain"></div>
 </div>
 
 <div class="page-shell">

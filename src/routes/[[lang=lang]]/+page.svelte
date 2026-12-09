@@ -2,16 +2,11 @@
   import { SITE } from '#lib/data/site.ts';
   import { i18n } from '#lib/i18n/index.svelte.ts';
   import { PROJECTS, resolveText } from '#lib/data/projects.ts';
+  import { NOTES } from '#lib/data/writing.ts';
   import SeoHead from '#lib/components/SeoHead.svelte';
   import RetroAppleCanvas from '#lib/components/RetroAppleCanvas.svelte';
   import ProjectVisual from '#lib/components/ProjectVisual.svelte';
-  import GitHubPanel from '#lib/components/GitHubPanel.svelte';
   import Icons from '#lib/components/Icons.svelte';
-
-  type BackgroundTab = 'how' | 'track' | 'education';
-
-  const TAB_ORDER: BackgroundTab[] = ['how', 'track', 'education'];
-  let activeTab = $state<BackgroundTab>('how');
 
   let canonicalUrl = $derived(i18n.lang === 'pt' ? `${SITE.origin}/pt` : `${SITE.origin}/`);
 
@@ -25,15 +20,7 @@
       nationality: 'PT',
       jobTitle: i18n.t.cv.roleTitle,
       email: SITE.email,
-      sameAs: [SITE.githubUrl],
-      makesOffer: {
-        '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Service',
-          name: i18n.t.cv.roleTitle,
-          description: i18n.t.cv.summaryBody,
-        },
-      },
+      sameAs: SITE.linkedinUrl ? [SITE.githubUrl, SITE.linkedinUrl] : [SITE.githubUrl],
       hasCredential: {
         '@type': 'EducationalOccupationalCredential',
         name: 'Programador/a de Informática',
@@ -43,16 +30,6 @@
       },
     })
   );
-
-  function onTabKeyDown(e: KeyboardEvent) {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    e.preventDefault();
-    const idx = TAB_ORDER.indexOf(activeTab);
-    const delta = e.key === 'ArrowRight' ? 1 : -1;
-    const next = TAB_ORDER[(idx + delta + TAB_ORDER.length) % TAB_ORDER.length];
-    activeTab = next;
-    document.getElementById(`bg-tab-${next}`)?.focus();
-  }
 </script>
 
 <SeoHead
@@ -66,68 +43,48 @@
 <section class="hero wrap" aria-labelledby="hero-name">
   <div class="hero__grid">
     <div class="hero__copy">
-      <div class="hero__topline">
-        <p class="hero__region mono">{i18n.t.hero.regionLine}</p>
-        <p class="availability-pill mono">
-          <span class="availability-pill__dot" aria-hidden="true"></span>
+      <div class="hero__topline mono">
+        <span class="hero__region">{i18n.t.hero.regionLine}</span>
+        <span class="hero__sep" aria-hidden="true">·</span>
+        <span class="availability">
+          <span class="availability__dot" aria-hidden="true"></span>
           <span>{i18n.t.hero.availabilityPill}</span>
-        </p>
+        </span>
       </div>
 
       <h1 class="hero__name" id="hero-name">{i18n.t.hero.name}</h1>
 
-      <p class="hero__lede">
-        <span class="hero__lede-strong">{i18n.t.hero.ledeLead}</span>
-        <span>{' '}{i18n.t.hero.ledeSub}</span>
-      </p>
+      <div class="hero__lede">
+        <p class="hero__lede-strong">{i18n.t.hero.ledeLead}</p>
+        <p class="hero__lede-sub">{i18n.t.hero.ledeSub}</p>
+      </div>
 
       <div class="hero__actions">
         <a class="btn btn--solid" href="#work">
           <span>{i18n.t.hero.primaryCta}</span>
         </a>
-        <a class="btn btn--acid-soft" href={i18n.href('/cv')}>
+        <a class="btn btn--ghost" href={i18n.href('/cv')}>
           <Icons name="file-text" class="icon icon--sm" />
           <span>{i18n.t.hero.cvCta}</span>
-        </a>
-        <a class="btn btn--ghost" href={`mailto:${SITE.email}`}>
-          <Icons name="mail" />
-          <span>{i18n.t.hero.secondaryCta}</span>
         </a>
       </div>
     </div>
 
-    <dl class="hero-proof">
-      <div>
-        <dt class="mono">{i18n.t.hero.proofStackLabel}</dt>
-        <dd>{i18n.t.hero.proofStackValue}</dd>
-      </div>
-      <div>
-        <dt class="mono">{i18n.t.hero.proofCredentialLabel}</dt>
-        <dd>{i18n.t.hero.proofCredentialValue}</dd>
-      </div>
-      <div>
-        <dt class="mono">{i18n.t.hero.proofFocusLabel}</dt>
-        <dd>{i18n.t.hero.proofFocusValue}</dd>
-      </div>
-    </dl>
-
     <div class="hero__visual">
       <RetroAppleCanvas />
-      <p class="hero__caption mono">{i18n.t.hero.shaderCaption}</p>
     </div>
   </div>
 </section>
 
-<!-- 01 SELECTED WORK -->
+<!-- SELECTED WORK -->
 <section class="section wrap" id="work" aria-labelledby="work-heading">
-  <div class="section__head work-head">
-    <div class="work-head__copy">
-      <p class="section-label">{i18n.t.work.sectionIndex}</p>
+  <div class="section__head section-row">
+    <div class="section-row__copy">
+      <p class="section-label">{i18n.t.work.sectionLabel}</p>
       <h2 class="h2" id="work-heading">{i18n.t.work.heading}</h2>
-      <p class="prose">{i18n.t.work.intro}</p>
     </div>
-    <a class="btn btn--ghost" href={i18n.href('/work')}>
-      <span>{i18n.t.work.archiveCta}</span>
+    <a class="inline-link mono" href={i18n.href('/work')}>
+      <span>{i18n.t.work.archiveLink}</span>
       <Icons name="arrow-up-right" class="icon icon--sm" />
     </a>
   </div>
@@ -142,13 +99,17 @@
           tabindex="-1"
           aria-hidden="true"
         >
-          <ProjectVisual slug={project.slug} />
+          <ProjectVisual
+            slug={project.slug}
+            screenshot={project.screenshot}
+            screenshotAlt={project.screenshotAlt?.[i18n.lang]}
+          />
         </a>
 
         <div class="project-card__body">
           <div class="project-card__meta mono">
-            <span>{project.year} · {project.categoryLabel[i18n.lang]}</span>
-            <span>{project.license}</span>
+            <span>{project.categoryLabel[i18n.lang]}</span>
+            <span>{project.year}</span>
           </div>
 
           <h3 class="project-card__title">
@@ -157,20 +118,14 @@
 
           <p class="project-card__summary">{project.summary[i18n.lang]}</p>
 
-          <dl class="project-card__kpis">
-            {#each project.metrics.slice(0, featured ? 3 : 2) as metric}
+          <dl class="project-card__facts">
+            {#each project.highlights as item}
               <div>
-                <dt class="mono">{resolveText(metric.value, i18n.lang)}</dt>
-                <dd>{metric.label[i18n.lang]}</dd>
+                <dt class="mono">{resolveText(item.value, i18n.lang)}</dt>
+                <dd>{item.label[i18n.lang]}</dd>
               </div>
             {/each}
           </dl>
-
-          <ul class="project-card__tags" aria-label={i18n.t.work.techStackAria}>
-            {#each project.stack.slice(0, featured ? 5 : 4) as tech}
-              <li class="mono">{tech}</li>
-            {/each}
-          </ul>
 
           <div class="project-card__links">
             <a
@@ -180,10 +135,24 @@
               <span>{i18n.t.work.caseStudyLink}</span>
               <Icons name="arrow-up-right" class="icon icon--sm" />
             </a>
-            <a class="project-link mono" href={project.repoUrl} target="_blank" rel="noopener">
-              <Icons name="github" size={14} />
-              <span>{i18n.t.work.sourceLink}</span>
-            </a>
+
+            <div class="project-card__ext">
+              {#if project.releaseUrl}
+                <a
+                  class="project-link mono"
+                  href={project.releaseUrl}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <Icons name="download" size={13} />
+                  <span>{project.releaseLabel ?? i18n.t.work.releaseLink}</span>
+                </a>
+              {/if}
+              <a class="project-link mono" href={project.repoUrl} target="_blank" rel="noopener">
+                <Icons name="github" size={14} />
+                <span>{i18n.t.work.sourceLink}</span>
+              </a>
+            </div>
           </div>
         </div>
       </article>
@@ -191,303 +160,194 @@
   </div>
 </section>
 
-<!-- 02 BACKGROUND & STACK -->
-<section class="section wrap" id="background" aria-labelledby="background-heading">
-  <div class="section__head">
-    <p class="section-label">{i18n.t.background.sectionIndex}</p>
-    <h2 class="h2" id="background-heading">{i18n.t.background.heading}</h2>
+<!-- WRITING / ENGINEERING NOTES -->
+<section class="section wrap" id="writing" aria-labelledby="writing-heading">
+  <div class="section__head section-row">
+    <div class="section-row__copy">
+      <p class="section-label">{i18n.t.writing.sectionLabel}</p>
+      <h2 class="h2" id="writing-heading">{i18n.t.writing.heading}</h2>
+      <p class="prose">{i18n.t.writing.intro}</p>
+    </div>
+    <a class="inline-link mono" href={i18n.href('/writing')}>
+      <span>{i18n.t.writing.allNotesLink}</span>
+      <Icons name="arrow-up-right" class="icon icon--sm" />
+    </a>
   </div>
 
-  <div class="capability-grid">
-    {#each i18n.t.background.capabilities as cap (cap.title)}
-      <article class="surface-card">
-        <p class="surface-card__label mono">{cap.label}</p>
-        <h3 class="surface-card__title">{cap.title}</h3>
-        <p class="surface-card__body">{cap.body}</p>
-      </article>
+  <ol class="notes-list">
+    {#each NOTES as note (note.slug)}
+      <li>
+        <a class="note-row" href={i18n.href(`/writing/${note.slug}`)}>
+          <span class="note-row__date mono">{note.date}</span>
+          <div class="note-row__body">
+            <h3 class="note-row__title">{note.title[i18n.lang]}</h3>
+            <p class="note-row__summary">{note.summary[i18n.lang]}</p>
+          </div>
+          <span class="note-row__meta mono">
+            <span>{note.readTime[i18n.lang]}</span>
+            <Icons name="arrow-up-right" class="icon icon--sm note-row__arrow" />
+          </span>
+        </a>
+      </li>
     {/each}
-  </div>
-
-  <div class="bg-tabs">
-    <div
-      class="bg-tablist"
-      role="tablist"
-      aria-label={i18n.t.background.tabsAria}
-      tabindex="-1"
-      onkeydown={onTabKeyDown}
-    >
-      <button
-        id="bg-tab-how"
-        type="button"
-        role="tab"
-        class="bg-tab mono"
-        class:is-active={activeTab === 'how'}
-        aria-selected={activeTab === 'how'}
-        aria-controls="bg-panel-how"
-        tabindex={activeTab === 'how' ? 0 : -1}
-        onclick={() => (activeTab = 'how')}
-      >
-        {i18n.t.background.tabHowIWork}
-      </button>
-      <button
-        id="bg-tab-track"
-        type="button"
-        role="tab"
-        class="bg-tab mono"
-        class:is-active={activeTab === 'track'}
-        aria-selected={activeTab === 'track'}
-        aria-controls="bg-panel-track"
-        tabindex={activeTab === 'track' ? 0 : -1}
-        onclick={() => (activeTab = 'track')}
-      >
-        {i18n.t.background.tabTrackRecord}
-      </button>
-      <button
-        id="bg-tab-education"
-        type="button"
-        role="tab"
-        class="bg-tab mono"
-        class:is-active={activeTab === 'education'}
-        aria-selected={activeTab === 'education'}
-        aria-controls="bg-panel-education"
-        tabindex={activeTab === 'education' ? 0 : -1}
-        onclick={() => (activeTab = 'education')}
-      >
-        {i18n.t.background.tabEducation}
-      </button>
-    </div>
-
-    <div
-      id="bg-panel-how"
-      class="bg-panel surface-card"
-      role="tabpanel"
-      aria-labelledby="bg-tab-how"
-      hidden={activeTab !== 'how'}
-    >
-      <p class="surface-card__label mono">{i18n.t.background.principlesLabel}</p>
-      <h3 class="surface-card__title">{i18n.t.background.principlesTitle}</h3>
-      <ul class="ethos-grid">
-        {#each i18n.t.background.howIWorkBullets as item (item.label)}
-          <li class="ethos-item">
-            <p class="ethos-item__label mono">{item.label}</p>
-            <p class="ethos-item__detail">{item.detail}</p>
-          </li>
-        {/each}
-      </ul>
-    </div>
-
-    <div
-      id="bg-panel-track"
-      class="bg-panel surface-card"
-      role="tabpanel"
-      aria-labelledby="bg-tab-track"
-      hidden={activeTab !== 'track'}
-    >
-      <p class="surface-card__label mono">{i18n.t.background.trackRecordLabel}</p>
-      <h3 class="surface-card__title">{i18n.t.background.trackRecordTitle}</h3>
-      <ol class="timeline">
-        {#each i18n.t.background.trackRecordItems as entry (entry.name)}
-          <li class="timeline__item">
-            <span class="timeline__year mono">{entry.period}</span>
-            <div class="timeline__body">
-              <div class="timeline__head">
-                <a class="timeline__name" href={i18n.href(entry.href)}>{entry.name}</a>
-                <span class="timeline__scope mono">{entry.scope}</span>
-              </div>
-              <p class="timeline__desc">{entry.detail}</p>
-            </div>
-          </li>
-        {/each}
-      </ol>
-    </div>
-
-    <div
-      id="bg-panel-education"
-      class="bg-panel surface-card"
-      role="tabpanel"
-      aria-labelledby="bg-tab-education"
-      hidden={activeTab !== 'education'}
-    >
-      <p class="surface-card__label mono">{i18n.t.background.qualificationLabel}</p>
-      <h3 class="surface-card__title">{i18n.t.background.qualificationTitle}</h3>
-      <p class="surface-card__body">{i18n.t.background.qualificationBody}</p>
-      <a
-        class="btn btn--ghost surface-card__cta"
-        href={SITE.qualificationUrl}
-        target="_blank"
-        rel="noopener"
-      >
-        <span>{i18n.t.background.qualificationCta}</span>
-        <Icons name="arrow-up-right" class="icon icon--sm" />
-      </a>
-      <p class="surface-card__footnote mono">{i18n.t.background.qualificationMeta}</p>
-    </div>
-  </div>
+  </ol>
 </section>
 
-<!-- 03 GITHUB & OPEN SOURCE -->
-<section class="section wrap" id="github" aria-labelledby="github-heading">
-  <div class="github-split">
-    <div class="github-split__intro">
-      <p class="section-label">{i18n.t.github.sectionIndex}</p>
-      <h2 class="h2" id="github-heading">{i18n.t.github.heading}</h2>
-      <p class="prose">{i18n.t.github.prose}</p>
-      <a
-        class="btn btn--solid"
-        href={SITE.githubUrl}
-        target="_blank"
-        rel="me noopener"
-      >
-        <Icons name="github" />
-        <span>{i18n.t.github.visitProfile}</span>
-        <Icons name="arrow-up-right" class="icon icon--sm" />
-      </a>
+<!-- BACKGROUND & STACK (flat, non-tabbed) -->
+<section class="section wrap" id="about" aria-labelledby="about-heading">
+  <div class="about-grid">
+    <div class="about-col">
+      <p class="section-label">{i18n.t.about.sectionLabel}</p>
+      <h2 class="h2" id="about-heading">{i18n.t.about.heading}</h2>
+      <p class="prose">{i18n.t.about.bodyPrimary}</p>
+      <p class="prose">{i18n.t.about.bodySecondary}</p>
+
+      <div class="credential">
+        <p class="credential__label mono">{i18n.t.about.qualificationLabel}</p>
+        <h3 class="credential__title">{i18n.t.about.qualificationTitle}</h3>
+        <p class="credential__meta mono">{i18n.t.about.qualificationMeta}</p>
+        <p class="credential__body">{i18n.t.about.qualificationBody}</p>
+        <a
+          class="inline-link mono credential__link"
+          href={SITE.qualificationUrl}
+          target="_blank"
+          rel="noopener"
+        >
+          <span>{i18n.t.about.qualificationCta}</span>
+          <Icons name="arrow-up-right" class="icon icon--sm" />
+        </a>
+      </div>
     </div>
 
-    <div class="github-split__panel">
-      <GitHubPanel />
-    </div>
+    <dl class="stack-list">
+      {#each i18n.t.about.stackGroups as group (group.label)}
+        <div class="stack-list__row">
+          <dt class="mono">{group.label}</dt>
+          <dd>{group.items}</dd>
+        </div>
+      {/each}
+    </dl>
   </div>
 </section>
 
 <style>
   /* Hero */
   .hero {
-    padding-block: clamp(2rem, 5.5vh, 4.5rem) clamp(3.25rem, 7.5vh, 5.75rem);
+    padding-block: clamp(2.5rem, 6.5vh, 5rem) clamp(3.25rem, 7.5vh, 5.5rem);
   }
 
   .hero__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-    grid-template-areas:
-      'copy visual'
-      'proof visual';
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
     align-items: center;
-    column-gap: clamp(2rem, 4.5vw, 4.5rem);
-    row-gap: clamp(1.25rem, 2.5vh, 1.75rem);
+    gap: clamp(2rem, 5vw, 4.5rem);
   }
 
   .hero__copy {
-    grid-area: copy;
     display: grid;
     justify-items: start;
-    align-self: end;
-    gap: clamp(0.95rem, 1.8vh, 1.45rem);
+    gap: clamp(1rem, 2vh, 1.5rem);
   }
 
   .hero__topline {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.55rem 0.9rem;
-  }
-
-  .hero__region {
+    gap: 0.5rem;
     color: var(--ink-dim);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
   }
 
-  .availability-pill {
+  .hero__sep {
+    color: var(--ink-faint);
+  }
+
+  .availability {
     display: inline-flex;
     align-items: center;
     gap: 0.42rem;
-    padding: 0.28rem 0.68rem;
-    border-radius: 999px;
-    border: 1px solid color-mix(in oklab, var(--acid) 45%, transparent);
-    background: color-mix(in oklab, var(--acid) 10%, transparent);
     color: var(--ink);
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
-  .availability-pill__dot {
-    width: 6px;
-    height: 6px;
+  .availability__dot {
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: var(--acid);
+    background: var(--leaf-mid);
   }
 
   .hero__name {
-    font-size: clamp(2.5rem, 6.2vw, 5.75rem);
+    font-size: clamp(2.65rem, 6.2vw, 5.25rem);
     font-weight: 800;
-    font-variation-settings: 'wdth' 116;
+    font-variation-settings: 'wdth' 114;
     line-height: 0.96;
     letter-spacing: -0.045em;
-    margin-left: -0.03em;
+    margin-left: -0.025em;
     color: var(--ink);
     text-wrap: balance;
   }
 
   .hero__lede {
-    max-width: 48ch;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-    color: var(--ink-dim);
-    text-wrap: pretty;
+    display: grid;
+    gap: 0.6rem;
+    max-width: 50ch;
   }
 
   .hero__lede-strong {
     color: var(--ink);
+    font-size: clamp(1.04rem, 1.15vw, 1.18rem);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .hero__lede-sub {
+    color: var(--ink-dim);
+    font-size: 0.96rem;
+    line-height: 1.55;
+    text-wrap: pretty;
   }
 
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.65rem;
-  }
-
-  .hero-proof {
-    grid-area: proof;
-    align-self: start;
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-    padding-top: 1.15rem;
-    border-top: 1px solid var(--line);
-  }
-
-  .hero-proof dt {
-    color: var(--ink-faint);
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    font-size: 0.7rem;
-    margin-bottom: 0.35rem;
-  }
-
-  .hero-proof dd {
-    font-size: 0.88rem;
-    color: var(--ink-dim);
-    line-height: 1.4;
+    margin-top: 0.25rem;
   }
 
   .hero__visual {
-    grid-area: visual;
     display: grid;
-    gap: 0.65rem;
+    place-items: center;
   }
 
-  .hero__caption {
-    color: var(--ink-faint);
-    text-align: center;
-  }
-
-  /* 01 Selected work */
-  .work-head {
+  /* Shared section header row */
+  .section-row {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 1.5rem;
+    gap: 1.25rem;
   }
 
-  .work-head__copy {
+  .section-row__copy {
     display: grid;
-    gap: 0.85rem;
+    gap: 0.75rem;
   }
 
+  .inline-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--ink-dim);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0.15rem;
+    transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+  }
+
+  .inline-link:hover {
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+
+  /* Selected Work */
   .work-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -497,26 +357,30 @@
   .project-card {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    padding: clamp(1.1rem, 2vw, 1.55rem);
+    gap: 1.1rem;
+    padding: clamp(1.15rem, 2vw, 1.55rem);
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--bg-raise);
-    transition: border-color 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+    transition: border-color 0.2s var(--ease-out);
   }
 
   .project-card:hover {
     border-color: var(--line-strong);
-    transform: translateY(-2px);
   }
 
   .project-card--featured {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
     align-items: center;
     gap: clamp(1.25rem, 3vw, 2.5rem);
     border-color: var(--line-strong);
+  }
+
+  .project-card__visual {
+    display: block;
+    border-radius: 8px;
   }
 
   .project-card__body {
@@ -524,11 +388,6 @@
     flex-direction: column;
     gap: 0.85rem;
     flex: 1;
-  }
-
-  .project-card__visual {
-    display: block;
-    border-radius: 8px;
   }
 
   .project-card__meta {
@@ -547,72 +406,61 @@
   }
 
   .project-card--featured .project-card__title {
-    font-size: clamp(1.35rem, 2.1vw, 1.85rem);
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
   }
 
   .project-card__title a:hover {
-    color: var(--acid);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
   }
 
   .project-card__summary {
     color: var(--ink-dim);
     font-size: 0.94rem;
-    line-height: 1.5;
+    line-height: 1.55;
   }
 
-  .project-card__kpis {
+  .project-card__facts {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
-    padding-block: 0.7rem;
-    border-block: 1px solid var(--line);
-  }
-
-  .project-card--featured .project-card__kpis {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .project-card__kpis dt {
-    color: var(--acid);
-    font-weight: 600;
-    font-size: 0.8rem;
-  }
-
-  .project-card__kpis dd {
-    color: var(--ink-faint);
-    font-size: 0.78rem;
-    line-height: 1.35;
-    margin-top: 0.15rem;
-  }
-
-  .project-card__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.75rem;
+    padding-block: 0.75rem;
+    border-block: 1px solid var(--line);
     margin-top: auto;
   }
 
-  .project-card__tags li {
-    padding: 0.24rem 0.58rem;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    color: var(--ink-dim);
-    font-size: 0.7rem;
+  .project-card__facts dt {
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.78rem;
+  }
+
+  .project-card__facts dd {
+    color: var(--ink-faint);
+    font-size: 0.76rem;
+    line-height: 1.35;
+    margin-top: 0.15rem;
   }
 
   .project-card__links {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 0.75rem;
-    padding-top: 0.85rem;
-    border-top: 1px solid var(--line);
+  }
+
+  .project-card__ext {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
   }
 
   .project-link {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.35rem;
     color: var(--ink-dim);
     transition: color 0.2s var(--ease-out);
   }
@@ -623,243 +471,174 @@
   }
 
   .project-link:hover {
-    color: var(--acid);
-  }
-
-  /* 02 Background & stack */
-  .capability-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1rem, 2vw, 1.35rem);
-  }
-
-  .bg-tabs {
-    margin-top: clamp(1.25rem, 2.5vw, 1.75rem);
-    display: grid;
-    gap: 0.9rem;
-  }
-
-  .bg-tablist {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    padding: 4px;
-    width: fit-content;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    background: var(--bg-raise);
-  }
-
-  .bg-tab {
-    padding: 0.44rem 0.95rem;
-    border-radius: 999px;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-dim);
-    cursor: pointer;
-    transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
-  }
-
-  .bg-tab:hover {
     color: var(--ink);
   }
 
-  .bg-tab.is-active {
-    background: var(--acid);
-    color: var(--acid-ink);
-    font-weight: 600;
-  }
-
-  .bg-panel[hidden] {
-    display: none;
-  }
-
-  :global(html.no-js) .bg-tablist {
-    display: none;
-  }
-
-  :global(html.no-js) .bg-panel[hidden] {
+  /* Writing notes list */
+  .notes-list {
     display: grid;
-  }
-
-  .surface-card {
-    display: grid;
-    align-content: start;
-    justify-items: start;
-    gap: 0.75rem;
-    padding: clamp(1.25rem, 2.2vw, 1.75rem);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-raise);
-  }
-
-  .surface-card__label {
-    color: var(--acid);
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    font-size: 0.7rem;
-  }
-
-  .surface-card__title {
-    font-size: var(--step-h3);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-  }
-
-  .surface-card__body {
-    color: var(--ink-dim);
-    font-size: 0.96rem;
-    text-wrap: pretty;
-  }
-
-  .surface-card__cta {
-    margin-top: 0.35rem;
-  }
-
-  .surface-card__footnote {
-    color: var(--ink-faint);
-    font-size: 0.72rem;
-  }
-
-  .ethos-grid {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: 0.35rem;
-  }
-
-  .ethos-item {
-    display: grid;
-    align-content: start;
-    gap: 0.45rem;
-    padding-top: 0.85rem;
     border-top: 1px solid var(--line);
   }
 
-  .ethos-item__label {
-    color: var(--ink);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  .notes-list li {
+    border-bottom: 1px solid var(--line);
   }
 
-  .ethos-item__detail {
-    color: var(--ink-dim);
-    font-size: 0.92rem;
-    line-height: 1.5;
-  }
-
-  .timeline {
-    width: 100%;
+  .note-row {
     display: grid;
-    gap: 0.85rem;
-    margin-top: 0.35rem;
-  }
-
-  .timeline__item {
-    display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr);
-    gap: 1rem;
-    padding-top: 0.85rem;
-    border-top: 1px solid var(--line);
-  }
-
-  .timeline__year {
-    color: var(--acid);
-    font-size: 0.74rem;
-  }
-
-  .timeline__body {
-    display: grid;
-    gap: 0.25rem;
-  }
-
-  .timeline__head {
-    display: flex;
-    flex-wrap: wrap;
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
     align-items: baseline;
-    gap: 0.4rem 0.9rem;
+    gap: 0.6rem 1.5rem;
+    padding-block: 1.35rem;
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+    border-radius: 8px;
+    transition: background-color 0.2s var(--ease-out);
   }
 
-  .timeline__name {
-    font-weight: 700;
-    letter-spacing: -0.015em;
+  .note-row:hover {
+    background: var(--hover-wash);
   }
 
-  .timeline__name:hover {
-    color: var(--acid);
-  }
-
-  .timeline__scope {
+  .note-row__date {
     color: var(--ink-faint);
-    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
   }
 
-  .timeline__desc {
+  .note-row__body {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .note-row__title {
+    font-size: clamp(1.04rem, 1.35vw, 1.22rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .note-row__summary {
     color: var(--ink-dim);
     font-size: 0.92rem;
+    max-width: 64ch;
   }
 
-  /* 03 GitHub */
-  .github-split {
+  .note-row__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+
+  :global(.note-row__arrow) {
+    transition: transform 0.2s var(--ease-out), color 0.2s var(--ease-out);
+  }
+
+  .note-row:hover :global(.note-row__arrow) {
+    color: var(--ink);
+    transform: translate(2px, -2px);
+  }
+
+  /* Background & stack */
+  .about-grid {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     gap: clamp(2rem, 5vw, 4.5rem);
     align-items: start;
   }
 
-  .github-split__intro {
+  .about-col {
     display: grid;
     justify-items: start;
-    gap: 1.1rem;
+    gap: 1rem;
+  }
+
+  .credential {
+    margin-top: 0.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    display: grid;
+    justify-items: start;
+    gap: 0.35rem;
+    width: 100%;
+  }
+
+  .credential__label {
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .credential__title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .credential__meta {
+    color: var(--ink-dim);
+  }
+
+  .credential__body {
+    color: var(--ink-dim);
+    font-size: 0.92rem;
+    max-width: 52ch;
+    margin-top: 0.15rem;
+  }
+
+  .credential__link {
+    margin-top: 0.35rem;
+  }
+
+  .stack-list {
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+
+  .stack-list__row {
+    display: grid;
+    gap: 0.45rem;
+    padding-block: 1.15rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stack-list__row dt {
+    color: var(--ink);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .stack-list__row dd {
+    color: var(--ink-dim);
+    font-size: 0.95rem;
+    line-height: 1.55;
   }
 
   /* Responsive */
-  @media (max-width: 1020px) {
-    .hero {
-      padding-block: 1.5rem 2.75rem;
-    }
-
+  @media (max-width: 960px) {
     .hero__grid {
       grid-template-columns: 1fr;
-      grid-template-areas:
-        'copy'
-        'visual'
-        'proof';
-      row-gap: 1.5rem;
+      gap: 2rem;
     }
 
-    .work-grid {
+    .work-grid,
+    .project-card--featured,
+    .about-grid {
       grid-template-columns: 1fr;
     }
 
-    .project-card--featured {
+    .note-row {
       grid-template-columns: 1fr;
-    }
-
-    .capability-grid,
-    .ethos-grid {
-      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-    }
-
-    .github-split {
-      grid-template-columns: 1fr;
+      gap: 0.35rem;
     }
   }
 
-  @media (max-width: 700px) {
-    .hero-proof,
-    .project-card__kpis,
-    .project-card--featured .project-card__kpis {
+  @media (max-width: 600px) {
+    .project-card__facts {
       grid-template-columns: 1fr;
-    }
-
-    .timeline__item {
-      grid-template-columns: 1fr;
-      gap: 0.3rem;
     }
   }
 </style>

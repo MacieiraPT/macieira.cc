@@ -5,8 +5,6 @@ import { pt } from './pt.ts';
 
 export type Lang = 'en' | 'pt';
 
-const STORAGE_KEY = 'lang:v2';
-
 export function langFromPathname(pathname: string): Lang {
   return pathname === '/pt' || pathname.startsWith('/pt/') ? 'pt' : 'en';
 }
@@ -55,14 +53,5 @@ export const i18n = {
   },
   alternatePath(targetLang: Lang): string {
     return localizePath(page.url.pathname, targetLang);
-  },
-  remember(lang: Lang): void {
-    applyDocumentLang(lang);
-    if (!browser) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, lang);
-    } catch {
-      /* private browsing */
-    }
   },
 };

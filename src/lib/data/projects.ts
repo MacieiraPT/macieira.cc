@@ -5,18 +5,24 @@ export interface LocalizedText {
   pt: string;
 }
 
-export interface ProjectMetric {
+export interface ProjectHighlight {
   value: string | LocalizedText;
   label: LocalizedText;
-}
-
-export function resolveText(value: string | LocalizedText, lang: 'en' | 'pt'): string {
-  return typeof value === 'string' ? value : value[lang];
 }
 
 export interface ProjectDecision {
   title: LocalizedText;
   body: LocalizedText;
+}
+
+export interface ProjectCodeSample {
+  filename: string;
+  caption: LocalizedText;
+  code: string;
+}
+
+export function resolveText(value: string | LocalizedText, lang: 'en' | 'pt'): string {
+  return typeof value === 'string' ? value : value[lang];
 }
 
 export interface Project {
@@ -28,14 +34,25 @@ export interface Project {
   role: LocalizedText;
   repoUrl: string;
   repoName: string;
+  releaseUrl?: string;
+  releaseLabel?: string;
+  liveUrl?: string;
+  /** Optional path under /assets/projects/... for real app screenshot */
+  screenshot?: string;
+  screenshotAlt?: LocalizedText;
   license: string;
   headline: LocalizedText;
   summary: LocalizedText;
   problem: LocalizedText;
   constraints: LocalizedText;
   stack: string[];
-  metrics: ProjectMetric[];
+  /** True measured runtime/build benchmarks (only populated where actually benchmarked) */
+  measuredMetrics?: ProjectHighlight[];
+  /** Concise factual architecture highlights shown on cards, overview, and CV */
+  highlights: ProjectHighlight[];
   decisions: ProjectDecision[];
+  tradeoffs: ProjectDecision[];
+  codeSample?: ProjectCodeSample;
   outcomes: LocalizedText;
   seoTitle: LocalizedText;
   seoDescription: LocalizedText;
@@ -48,34 +65,36 @@ export const PROJECTS: Project[] = [
     year: '2026',
     category: 'desktop',
     categoryLabel: {
-      en: 'Desktop Engineering',
-      pt: 'Engenharia Desktop',
+      en: 'Desktop · TypeScript & Electron',
+      pt: 'Desktop · TypeScript e Electron',
     },
     role: {
-      en: 'Sole author · TypeScript & Electron',
-      pt: 'Autor único · TypeScript e Electron',
+      en: 'Sole developer · TypeScript & Electron',
+      pt: 'Programador único · TypeScript e Electron',
     },
     repoUrl: 'https://github.com/MacieiraPT/EmuHub',
     repoName: 'MacieiraPT/EmuHub',
+    releaseUrl: 'https://github.com/MacieiraPT/EmuHub/releases/tag/1.2.0',
+    releaseLabel: 'v1.2.0',
     license: 'MIT',
     headline: {
-      en: 'Cross-platform desktop launcher centralizing installed emulators across 55 consoles.',
-      pt: 'Launcher desktop multiplataforma que reúne emuladores instalados para 55 consolas.',
+      en: 'Cross-platform desktop launcher centralizing installed emulators across 55 playable consoles.',
+      pt: 'Launcher desktop multiplataforma que reúne emuladores instalados para 55 consolas jogáveis.',
     },
     summary: {
-      en: 'Discovers local emulators across 55 playable platforms, launches processes safely via OS argument vectors, and guards user libraries with atomic JSON backup storage.',
-      pt: 'Deteta emuladores locais para 55 plataformas, lança processos de forma segura por vetores de argumentos do SO e protege bibliotecas com armazenamento JSON atómico.',
+      en: 'Organizes local emulators across 55 consoles, launches processes strictly via OS argument vectors without a shell, and guards user libraries with atomic JSON backup and recovery.',
+      pt: 'Organiza emuladores locais para 55 consolas, lança processos estritamente por vetores de argumentos do SO sem shell e protege bibliotecas com persistência JSON atómica e recuperação.',
     },
     problem: {
-      en: 'Managing separate standalone emulators across dozens of systems leads to scattered executables, brittle command-line flags, and corrupted JSON configs when desktop crashes occur mid-write.',
-      pt: 'Gerir emuladores independentes para dezenas de sistemas resulta em executáveis dispersos, argumentos frágeis em linha de comandos e ficheiros JSON corrompidos quando há falhas a meio da escrita.',
+      en: 'Managing standalone emulators across dozens of consoles leads to scattered executables, fragile command-line flags, broken paths when tools move, and corrupted JSON configs after unexpected crashes.',
+      pt: 'Gerir emuladores independentes para dezenas de consolas resulta em executáveis dispersos, argumentos frágeis em linha de comandos, caminhos quebrados quando ferramentas mudam de sítio e ficheiros JSON corrompidos após falhas.',
     },
     constraints: {
-      en: 'Never bundle third-party emulator binaries, avoid listing un-emulatable stubs, reject shell string interpolation on launch paths, and keep cold start plus memory footprint minimal on Windows, macOS, and Linux.',
-      pt: 'Nunca incluir binários de emuladores de terceiros, evitar sistemas sem emulação viável, eliminar interpolação de shell nos lançamentos e manter arranque rápido e memória reduzida em Windows, macOS e Linux.',
+      en: 'Never bundle third-party emulator binaries, exclude systems without working commercial emulation, eliminate shell string interpolation on launch paths, and keep cold start plus renderer memory tight across Windows, macOS, and Linux.',
+      pt: 'Nunca incluir binários de emuladores de terceiros, excluir sistemas sem emulação comercial viável, eliminar interpolação de shell nos lançamentos e manter arranque rápido e memória reduzida em Windows, macOS e Linux.',
     },
     stack: ['TypeScript 5.9', 'Electron 44', 'React 19', 'Vite 7', 'electron-vite 5', 'electron-builder 26'],
-    metrics: [
+    measuredMetrics: [
       {
         value: '0.7–0.9 s',
         label: { en: 'Cold launch to painted 55-console grid', pt: 'Arranque até à grelha de 55 consolas' },
@@ -86,66 +105,133 @@ export const PROJECTS: Project[] = [
       },
       {
         value: '90 kB gz',
-        label: { en: 'Renderer JS bundle (312 kB unminified)', pt: 'Bundle JS do renderer (312 kB raw)' },
+        label: { en: 'Renderer JS bundle (312 kB raw)', pt: 'Bundle JS do renderer (312 kB raw)' },
       },
       {
-        value: { en: '55 systems', pt: '55 sistemas' },
-        label: { en: 'Curated playable platforms mapped', pt: 'Plataformas jogáveis mapeadas' },
+        value: { en: '55 consoles', pt: '55 consolas' },
+        label: { en: 'Playable systems with custom SVG artwork', pt: 'Sistemas jogáveis com ilustrações SVG próprias' },
+      },
+    ],
+    highlights: [
+      {
+        value: '0.7–0.9 s',
+        label: { en: 'Cold boot', pt: 'Arranque' },
+      },
+      {
+        value: '~9.5 MB',
+        label: { en: 'Renderer heap', pt: 'Heap renderer' },
+      },
+      {
+        value: { en: '55 consoles', pt: '55 consolas' },
+        label: { en: 'Playable catalog', pt: 'Catálogo jogável' },
       },
     ],
     decisions: [
       {
         title: {
-          en: 'Three-process boundary with strict typed IPC',
-          pt: 'Fronteira de três processos com IPC tipado',
+          en: 'Three-process isolation with typed IPC',
+          pt: 'Isolamento em três processos com IPC tipado',
         },
         body: {
-          en: 'Filesystem access, emulator discovery, and spawning remain confined to src/main, bridged through an explicit contextBridge contract in src/preload/index.ts to the unprivileged React UI.',
-          pt: 'O acesso ao sistema de ficheiros e o lançamento de processos ficam confinados a src/main, ligados por um contrato explícito no contextBridge em src/preload/index.ts.',
+          en: 'Filesystem access, executable inspection, and process spawning stay confined to src/main. The unprivileged React renderer communicates solely through an explicit contextBridge contract in src/preload/index.ts.',
+          pt: 'O acesso ao sistema de ficheiros, verificação de executáveis e lançamento de processos ficam confinados a src/main. O renderer React comunica apenas por um contrato contextBridge em src/preload/index.ts.',
         },
       },
       {
         title: {
-          en: 'OS argument-vector process spawning',
-          pt: 'Lançamento via vetores de argumentos do SO',
+          en: 'Shell-free OS argument-vector spawning',
+          pt: 'Lançamento sem shell por vetor de argumentos',
         },
         body: {
-          en: 'Executable and ROM paths never touch shell interpolation; launch parameters are normalized and passed strictly as discrete OS argv entries.',
-          pt: 'Os caminhos para executáveis e ROMs nunca passam por uma shell; os argumentos são normalizados e passados estritamente em vetor argv do sistema.',
+          en: 'Executable paths and arguments pass directly to child_process.spawn with shell: false, detached: true, and child.unref(), rejecting null bytes and shell metacharacter interpretation.',
+          pt: 'Executáveis e argumentos passam diretamente para child_process.spawn com shell: false, detached: true e child.unref(), rejeitando bytes nulos e interpretação de shell.',
         },
       },
       {
         title: {
-          en: 'Atomic JSON persistence with forensics recovery (jsonStore.ts)',
-          pt: 'Persistência JSON atómica com recuperação (jsonStore.ts)',
+          en: 'Atomic JSON store with quarantine recovery',
+          pt: 'Persistência JSON atómica com quarentena',
         },
         body: {
-          en: 'library.json and settings.json write to a temporary file before atomic rename, keeping a .bak copy and preserving malformed inputs as .corrupt-<date> alongside schema migrations.',
-          pt: 'library.json e settings.json escrevem para ficheiro temporário antes da substituição atómica, mantendo cópia .bak e preservando ficheiros corrompidos em .corrupt-<date>.',
+          en: 'JsonStore serializes writes through a promise queue, writes to .tmp-<pid>, preserves the last good file as .bak, swaps atomically via fs.rename, and moves unreadable files aside as .corrupt-<timestamp>.',
+          pt: 'JsonStore serializa escritas numa fila de promises, grava em .tmp-<pid>, mantém o último estado válido em .bak, substitui atomicamente por fs.rename e preserva ficheiros inválidos em .corrupt-<timestamp>.',
         },
       },
       {
         title: {
-          en: 'Zero-dependency hash router & strict GPU hygiene',
-          pt: 'Router hash próprio e disciplina de GPU',
+          en: 'Lean renderer budget and GPU discipline',
+          pt: 'Renderer leve e disciplina de GPU',
         },
         body: {
-          en: 'Replaced external router libraries with a tiny 3-route hash router, virtualized cards via CSS content-visibility, avoided continuous backdrop blurs, and debounced trailing-edge executable checks.',
-          pt: 'Um router hash mínimo de 3 rotas substitui dependências pesadas, os cartões usam content-visibility, não há blurs contínuos de fundo e as verificações usam debounce.',
+          en: 'A minimal 3-route hash router replaces router bloat, console cards use CSS content-visibility, continuous backdrop blurs are avoided, and executable checks run on trailing-edge debounces.',
+          pt: 'Um router hash mínimo de 3 rotas evita dependências pesadas, os cartões usam content-visibility, não há blurs contínuos e as verificações de executáveis usam debounce.',
         },
       },
     ],
+    tradeoffs: [
+      {
+        title: {
+          en: 'Electron over Tauri',
+          pt: 'Electron em vez de Tauri',
+        },
+        body: {
+          en: 'Bundling Chromium yields a larger installer than Tauri, but guarantees identical rendering across Windows, macOS, and Linux without OS WebView discrepancies and lets shared, main, and renderer share one strict TypeScript codebase.',
+          pt: 'Incluir o Chromium aumenta o instalador face ao Tauri, mas garante renderização idêntica em Windows, macOS e Linux sem diferenças de WebView nativas e mantém shared, main e renderer numa única base TypeScript.',
+        },
+      },
+      {
+        title: {
+          en: 'Atomic JSON files over embedded SQLite',
+          pt: 'Ficheiros JSON atómicos em vez de SQLite',
+        },
+        body: {
+          en: 'A launcher stores tens of kilobytes of configuration rather than relational history. Atomic JSON files avoid native ABI rebuilds across Electron upgrades and make backup/restore exports trivially portable and inspectable.',
+          pt: 'Um launcher guarda dezenas de kilobytes de configuração e não histórico relacional. JSON atómico evita recompilações nativas de ABI entre versões do Electron e torna exportação e restauro diretos e inspecionáveis.',
+        },
+      },
+    ],
+    codeSample: {
+      filename: 'src/main/services/jsonStore.ts',
+      caption: {
+        en: 'Serialized atomic write path: temp file with 0600 permissions, .bak snapshot of the prior good file, and atomic rename with temp cleanup on failure.',
+        pt: 'Escrita atómica serializada: ficheiro temporário com permissões 0600, cópia .bak do estado anterior válido e substituição atómica com limpeza em caso de erro.',
+      },
+      code: `private persist(data: T): Promise<void> {
+  const run = this.writeQueue.then(() => this.writeAtomic(data))
+  this.writeQueue = run.catch(() => undefined)
+  return run
+}
+
+private async writeAtomic(data: T): Promise<void> {
+  const dir = path.dirname(this.options.filePath)
+  await fs.mkdir(dir, { recursive: true })
+
+  const temp = \`\${this.options.filePath}.tmp-\${process.pid}\`
+  const payload = \`\${JSON.stringify(data, null, 2)}\\n\`
+
+  try {
+    await fs.writeFile(temp, payload, { encoding: 'utf8', mode: 0o600 })
+    if (await pathExists(this.options.filePath)) {
+      await fs.copyFile(this.options.filePath, this.backupPath).catch(() => undefined)
+    }
+    await fs.rename(temp, this.options.filePath)
+  } catch (error) {
+    await fs.rm(temp, { force: true }).catch(() => undefined)
+    throw error
+  }
+}`,
+    },
     outcomes: {
-      en: 'Achieves sub-second startup and ~3 ms main-process CPU usage over 3 seconds of idle while surviving unexpected power loss on user configs without data loss.',
-      pt: 'Atinge arranque abaixo de 1 segundo e ~3 ms de CPU em 3 segundos de repouso, protegendo configurações locais contra falhas inesperadas.',
+      en: 'Ships cross-platform installers (v1.2.0) hitting sub-second startup and ~3 ms idle CPU over 3 seconds while protecting local libraries against power loss or moved executables.',
+      pt: 'Publica instaladores multiplataforma (v1.2.0) com arranque abaixo de 1 segundo e ~3 ms de CPU em 3 segundos de repouso, protegendo bibliotecas locais contra falhas ou executáveis movidos.',
     },
     seoTitle: {
       en: 'EmuHub Case Study · Desktop Electron Architecture | macieira.cc',
-      pt: 'EmuHub · Estudo de Caso Arquitetura Electron · macieira.cc',
+      pt: 'EmuHub · Estudo de Caso Arquitetura Electron | macieira.cc',
     },
     seoDescription: {
-      en: 'Engineering breakdown of EmuHub: TypeScript/Electron launcher across 55 consoles, atomic JSON storage, argv spawning, and 9.5 MB renderer budget.',
-      pt: 'Análise técnica do EmuHub: launcher TypeScript/Electron para 55 consolas com persistência JSON atómica, lançamento seguro e 9.5 MB de heap.',
+      en: 'Engineering case study for EmuHub: TypeScript/Electron launcher across 55 consoles, shell-free argv spawning, atomic JSON recovery, and 9.5 MB heap budget.',
+      pt: 'Estudo de caso do EmuHub: launcher TypeScript/Electron para 55 consolas com lançamento sem shell, persistência JSON atómica e 9.5 MB de heap.',
     },
   },
   {
@@ -154,104 +240,133 @@ export const PROJECTS: Project[] = [
     year: '2026',
     category: 'dotnet',
     categoryLabel: {
-      en: 'Full-Stack Web · .NET',
-      pt: 'Web Full-Stack · .NET',
+      en: 'Full-Stack Web · .NET 10',
+      pt: 'Web Full-Stack · .NET 10',
     },
     role: {
-      en: 'Full-stack Architect · C# / .NET 8 / PostgreSQL',
-      pt: 'Arquiteto Full-Stack · C# / .NET 8 / PostgreSQL',
+      en: 'Sole developer · C# / .NET 10 / PostgreSQL',
+      pt: 'Programador único · C# / .NET 10 / PostgreSQL',
     },
     repoUrl: 'https://github.com/MacieiraPT/SGEEP.Web',
     repoName: 'MacieiraPT/SGEEP.Web',
     license: 'Open Source',
     headline: {
-      en: 'Multi-role internship administration platform for Portuguese vocational schools.',
-      pt: 'Plataforma de gestão de estágios para escolas profissionais portuguesas.',
+      en: 'Multi-role internship administration platform for Portuguese vocational schools (FCT).',
+      pt: 'Plataforma de gestão de estágios (FCT) para escolas profissionais portuguesas.',
     },
     summary: {
-      en: 'Built across 4 Clean Architecture projects with ASP.NET Core 8 MVC, PostgreSQL, 4-role RBAC, NIF validation, PDF/Excel automation, and xUnit coverage.',
-      pt: 'Desenvolvida em 4 camadas de Arquitetura Limpa com ASP.NET Core 8 MVC, PostgreSQL, RBAC para 4 perfis, validação de NIF, relatórios PDF/Excel e testes xUnit.',
+      en: 'Structured across 4 layered .NET 10 projects with ASP.NET Core MVC, PostgreSQL 16, private Supabase Storage signed URLs, 5 permission scopes, PDF/Excel reporting, and GitHub Actions CI.',
+      pt: 'Estruturada em 4 projetos .NET 10 em camadas com ASP.NET Core MVC, PostgreSQL 16, Supabase Storage privado com URLs assinados, 5 âmbitos de permissão, relatórios PDF/Excel e CI no GitHub Actions.',
     },
     problem: {
-      en: 'Vocational school internships juggle coordinators, teachers, students, and partner companies over scattered spreadsheets, emails, and unsigned monthly attendance sheets.',
-      pt: 'A gestão de estágios no ensino profissional obriga escolas, professores, alunos e empresas a coordenar dados dispersos por folhas soltas, emails e registos manuais.',
+      en: 'Vocational internship programs (FCT) coordinate course directors, supervising teachers, students, and company tutors across scattered spreadsheets, emailed reports, and manual monthly hour sheets.',
+      pt: 'A Formação em Contexto de Trabalho (FCT) obriga diretores de curso, orientadores, alunos e tutores de empresa a coordenar folhas soltas, relatórios por email e registos manuais de horas.',
     },
     constraints: {
-      en: 'Enforce strict per-role visibility (teachers only see their assigned students), validate Portuguese NIF checksums and uploaded file headers, prevent scheduling overlap, and emit formal print-ready documents.',
-      pt: 'Garantir visibilidade estrita por perfil (docentes apenas acedem aos próprios alunos), validar dígitos de controlo NIF e assinaturas reais de ficheiros, impedir sobreposições e gerar documentos formais.',
+      en: 'Enforce fail-closed per-role visibility with zero self-registration, validate Portuguese NIF modulo-11 checksums and uploaded file magic bytes, cap daily logs at 16 h, and keep student PDF/DOCX reports private.',
+      pt: 'Garantir controlo de acesso fail-closed sem auto-registo, validar dígitos de controlo NIF módulo 11 e magic bytes de ficheiros, limitar registos a 16 h/dia e manter relatórios de alunos privados.',
     },
-    stack: ['C#', '.NET 8', 'ASP.NET Core MVC', 'Entity Framework Core', 'PostgreSQL (Npgsql)', 'ASP.NET Identity', 'QuestPDF / DinkToPdf', 'ClosedXML', 'MailKit', 'xUnit + Moq'],
-    metrics: [
+    stack: [
+      'C#',
+      '.NET 10 LTS',
+      'ASP.NET Core MVC',
+      'EF Core 10',
+      'PostgreSQL 16',
+      'Supabase Storage',
+      'QuestPDF',
+      'ClosedXML',
+      'MailKit',
+      'xUnit + Moq',
+    ],
+    highlights: [
       {
         value: { en: '4 layers', pt: '4 camadas' },
-        label: { en: 'Core, Infrastructure, Web, and Tests solution layout', pt: 'Camadas Core, Infrastructure, Web e Tests' },
+        label: { en: 'Core, Infrastructure, Web & Tests', pt: 'Core, Infrastructure, Web e Tests' },
       },
       {
-        value: { en: '4 roles', pt: '4 perfis' },
-        label: { en: 'Admin, Teacher, Student & Company isolation', pt: 'Isolamento Admin, Professor, Aluno e Empresa' },
+        value: { en: '5 scopes', pt: '5 âmbitos' },
+        label: { en: 'Admin, Director, Teacher, Student, Company', pt: 'Admin, Diretor, Docente, Aluno, Empresa' },
       },
       {
-        value: '10 req/min',
-        label: { en: 'Login throttling + 15-min lockout on 5 failures', pt: 'Limite de login + bloqueio de 15 min após 5 falhas' },
-      },
-      {
-        value: 'xUnit + Moq',
-        label: { en: 'Automated business-rule verification suite', pt: 'Suite de testes unitários para regras de domínio' },
+        value: { en: 'Signed URLs', pt: 'URLs assinados' },
+        label: { en: 'Private bucket (60 s TTL) + magic-byte checks', pt: 'Bucket privado (60 s TTL) e magic bytes' },
       },
     ],
     decisions: [
       {
         title: {
-          en: 'Four-project Clean Architecture solution',
-          pt: 'Solução em Arquitetura Limpa com quatro projetos',
+          en: 'Four-project layered solution with pure domain core',
+          pt: 'Solução em quatro projetos com domínio isolado',
         },
         body: {
-          en: 'SGEEP.Core owns zero-dependency domain models and enums; SGEEP.Infrastructure manages EF Core migrations and composite PostgreSQL indexes; SGEEP.Web hosts MVC, Identity, middleware, and PDF/mail services.',
-          pt: 'SGEEP.Core mantém entidades puras sem dependências externas; SGEEP.Infrastructure gere migrações EF Core e índices compostos no PostgreSQL; SGEEP.Web orquestra MVC, Identity e serviços.',
+          en: 'SGEEP.Core holds zero-dependency entities and enums; SGEEP.Infrastructure owns EF Core 10 DbContext, seeding, and PostgreSQL migrations; SGEEP.Web hosts 16 MVC controllers, middleware, and services; SGEEP.Tests verifies rules with xUnit and Moq.',
+          pt: 'SGEEP.Core mantém entidades e enums sem dependências; SGEEP.Infrastructure gere o DbContext EF Core 10 e migrações PostgreSQL; SGEEP.Web aloja 16 controllers MVC, middleware e serviços; SGEEP.Tests valida regras com xUnit e Moq.',
         },
       },
       {
         title: {
-          en: 'Role-scoped visibility & state-machine validation',
-          pt: 'Visibilidade por perfil e validação de estados',
+          en: 'Fail-closed authorization and domain workflow guards',
+          pt: 'Autorização fail-closed e regras de ciclo de vida',
         },
         body: {
-          en: 'Server policies restrict queries per role, enforcing Professor_SoVeEstagiosProprios and blocking overlapping date ranges, invalid internship transitions, or inconsistent logged hours.',
-          pt: 'Políticas de servidor restringem queries por perfil, aplicando Professor_SoVeEstagiosProprios e impedindo sobreposições de datas, transições inválidas ou excessos de horas.',
+          en: 'Accounts are provisioned only by admins or course directors with mandatory first-login password rotation. Queries scope strictly to ownership and active status, while internship completion enforces end dates, minimum validated hours, and approved reports.',
+          pt: 'As contas são criadas apenas por administradores ou diretores de curso com troca obrigatória de palavra-passe no 1.º acesso. Queries validam propriedade e estado ativo, e a conclusão exige data de fim, horas mínimas validadas e relatório aprovado.',
         },
       },
       {
         title: {
-          en: 'Hardened auth, upload magic-bytes & NIF checksums',
-          pt: 'Autenticação reforçada, magic-bytes e checksum NIF',
+          en: 'Hardened auth, strict CSP, and private report storage',
+          pt: 'Autenticação reforçada, CSP estrita e storage privado',
         },
         body: {
-          en: 'Checks Portuguese tax numbers modulo-11, inspects file magic bytes (.pdf, .docx, .doc) on upload, enforces forced first-login password change middleware, anti-CSRF tokens, rate limiting, and audit logs.',
-          pt: 'Verifica NIF pelo algoritmo módulo 11, valida magic bytes no envio de ficheiros, obriga troca inicial de palavra-passe via middleware e regista ações críticas na tabela RegistoAuditoria.',
+          en: 'Combines 10 req/min IP login throttling, 5-failure lockout, security-stamp revalidation every 5 minutes, SRI-pinned CDN assets, NIF modulo-11 checks, magic-byte inspection (up to 10 MB), and 60-second signed Supabase Storage URLs.',
+          pt: 'Combina rate limiting de 10 pedidos/min no login, bloqueio após 5 falhas, revalidação de security stamp a cada 5 minutos, ativos com SRI, validação NIF módulo 11, magic bytes (até 10 MB) e URLs assinados de 60 s no Supabase Storage.',
         },
       },
       {
         title: {
-          en: 'Automated QuestPDF / ClosedXML / MailKit reporting',
-          pt: 'Exportação PDF/Excel e notificações MailKit',
+          en: 'Bulk RFC-4180 import, PDF/Excel exports, and CI auditing',
+          pt: 'Importação em massa, PDF/Excel e auditoria em CI',
         },
         body: {
-          en: 'Produces formal Portuguese internship protocols and monthly hour reports in PDF alongside clean .xlsx sheets and email alerts.',
-          pt: 'Gera declarações e mapas mensais em PDF com QuestPDF/DinkToPdf, folhas Excel via ClosedXML e notificações transacionais com MailKit.',
+          en: 'Supports bulk student/teacher CSV and XLSX imports, role-scoped QuestPDF and ClosedXML exports, MailKit TLS notifications, full audit logs with IP tracking, and GitHub Actions CI running tests plus transitive NuGet vulnerability audits.',
+          pt: 'Suporta importação CSV/XLSX de alunos e docentes, exportação filtrada em QuestPDF e ClosedXML, notificações MailKit com TLS, auditoria com IP e pipeline GitHub Actions com testes e auditoria de pacotes NuGet.',
+        },
+      },
+    ],
+    tradeoffs: [
+      {
+        title: {
+          en: 'Server-rendered ASP.NET Core MVC over a separate SPA',
+          pt: 'ASP.NET Core MVC no servidor em vez de SPA separada',
+        },
+        body: {
+          en: 'School administration revolves around tables, forms, role filters, and formal PDF/Excel exports. Keeping rendering on the server avoids duplicating authorization state in a client store and makes a strict zero-inline-script CSP straightforward.',
+          pt: 'A gestão escolar assenta em tabelas, formulários, filtros por perfil e relatórios formais. Renderizar no servidor evita duplicar estado de autorização no cliente e simplifica uma CSP estrita sem scripts inline.',
+        },
+      },
+      {
+        title: {
+          en: 'Private object storage + signed URLs over database BLOBs',
+          pt: 'Object storage privado com URLs assinados em vez de BLOBs',
+        },
+        body: {
+          en: 'Storing 10 MB PDF/DOCX reports in PostgreSQL bloats backups and RAM; writing to local disk breaks across PaaS redeploys. A private Supabase Storage bucket with 60-second signed URLs isolates binary payloads while keeping access server-gated.',
+          pt: 'Guardar relatórios de 10 MB no PostgreSQL sobrecarrega backups e memória, e disco local perde ficheiros em PaaS. Um bucket privado com URLs assinados de 60 segundos isola binários mantendo o controlo no servidor.',
         },
       },
     ],
     outcomes: {
-      en: 'Replaces error-prone spreadsheets with an auditable multi-tenant .NET 8 application backed by PostgreSQL relational constraints and unit tests.',
-      pt: 'Substitui processos manuais por uma aplicação .NET 8 auditável sobre PostgreSQL com integridade referencial e testes automatizados.',
+      en: 'Replaces error-prone spreadsheets with an auditable .NET 10 platform covering hour logging, rejections/resubmissions, private report storage, final grading, and automated CI checks.',
+      pt: 'Substitui folhas soltas por uma plataforma .NET 10 auditável que cobre registo e validação de horas, ressubmissão, relatórios privados, avaliação final e validação contínua em CI.',
     },
     seoTitle: {
-      en: 'SGEEP.Web Case Study · .NET 8 Clean Architecture | macieira.cc',
-      pt: 'SGEEP.Web · Estudo de Caso .NET 8 e PostgreSQL · macieira.cc',
+      en: 'SGEEP.Web Case Study · .NET 10 & PostgreSQL Architecture | macieira.cc',
+      pt: 'SGEEP.Web · Estudo de Caso .NET 10 e PostgreSQL | macieira.cc',
     },
     seoDescription: {
-      en: 'Architecture breakdown of SGEEP.Web: C#/.NET 8 MVC vocational internship platform on PostgreSQL with 4-role RBAC, QuestPDF, ClosedXML, and xUnit tests.',
-      pt: 'Arquitetura da SGEEP.Web: plataforma .NET 8 MVC sobre PostgreSQL para gestão de estágios com RBAC, validação NIF, PDF/Excel e testes xUnit.',
+      en: 'Architecture breakdown of SGEEP.Web: C#/.NET 10 MVC internship platform on PostgreSQL 16 with 5 role scopes, Supabase Storage signed URLs, QuestPDF, ClosedXML, and xUnit CI.',
+      pt: 'Arquitetura da SGEEP.Web: plataforma .NET 10 MVC em PostgreSQL 16 com 5 âmbitos de permissão, URLs assinados Supabase Storage, QuestPDF, ClosedXML e testes xUnit em CI.',
     },
   },
   {
@@ -260,104 +375,132 @@ export const PROJECTS: Project[] = [
     year: '2026',
     category: 'dotnet',
     categoryLabel: {
-      en: 'Full-Stack Web · .NET',
-      pt: 'Web Full-Stack · .NET',
+      en: 'Full-Stack Web · .NET 8',
+      pt: 'Web Full-Stack · .NET 8',
     },
     role: {
       en: 'Sole developer · C# / .NET 8 / PostgreSQL 16',
-      pt: 'Desenvolvedor único · C# / .NET 8 / PostgreSQL 16',
+      pt: 'Programador único · C# / .NET 8 / PostgreSQL 16',
     },
     repoUrl: 'https://github.com/MacieiraPT/FinSight',
     repoName: 'MacieiraPT/FinSight',
     license: 'MIT',
     headline: {
-      en: 'Personal expense, recurring budget, and spending analytics platform.',
-      pt: 'Plataforma de despesas pessoais, orçamentos recorrentes e análise financeira.',
+      en: 'Self-hostable personal expense, monthly budget, and spending analytics platform.',
+      pt: 'Plataforma auto-alojável de despesas pessoais, orçamentos mensais e análise financeira.',
     },
     summary: {
-      en: 'Combines ASP.NET Core 8 MVC and PostgreSQL 16 with strict per-user data isolation, Google OAuth, TOTP 2FA QR onboarding, budget alerts, and Excel exports.',
-      pt: 'Combina ASP.NET Core 8 MVC e PostgreSQL 16 com isolamento estrito por utilizador, Google OAuth, autenticação 2FA por QR, alertas de orçamento e exportação Excel.',
+      en: 'Pairs ASP.NET Core 8 MVC and PostgreSQL 16 with per-user query isolation, Restrict-delete foreign keys, Google OAuth + QR TOTP 2FA, 6-month Chart.js trends, and filter-consistent Excel exports.',
+      pt: 'Combina ASP.NET Core 8 MVC e PostgreSQL 16 com isolamento por utilizador, chaves estrangeiras Restrict, Google OAuth + 2FA TOTP por QR, tendências Chart.js a 6 meses e exportação Excel consistente com filtros.',
     },
     problem: {
-      en: 'Consumer expense trackers often compromise privacy in third-party clouds or omit recurring payment scheduling and filter-consistent accounting exports.',
-      pt: 'Ferramentas comuns de gestão pessoal ou expõem dados financeiros a terceiros ou carecem de despesas recorrentes automatizadas e exportações fiéis aos filtros aplicados.',
+      en: 'Consumer expense trackers often push sensitive spending data into opaque third-party clouds or disconnect visual dashboards from the spreadsheets users export for accounting.',
+      pt: 'Ferramentas comuns de gestão financeira expõem dados sensíveis em serviços de terceiros ou separam os gráficos do painel dos ficheiros exportados para controlo contabilístico.',
     },
     constraints: {
-      en: 'Keep user ledgers strictly isolated at the ORM query layer, support frictionless Google OAuth alongside QR-based TOTP two-factor security, and keep dashboard totals aligned with exported spreadsheets.',
-      pt: 'Garantir isolamento estrito na camada de queries, suportar Google OAuth com proteção TOTP 2FA por código QR e assegurar coerência exata entre gráficos no ecrã e ficheiros exportados.',
+      en: 'Scope every entity query strictly to the authenticated user, prevent orphaned historical transactions when categories are edited, support Google SSO alongside QR TOTP 2FA, and keep exports aligned with dashboard filters.',
+      pt: 'Restringir todas as queries ao utilizador autenticado, impedir transações órfãs ao gerir categorias, suportar Google SSO com 2FA TOTP por QR e manter exportações alinhadas com os filtros do ecrã.',
     },
-    stack: ['C#', '.NET 8', 'ASP.NET Core MVC', 'EF Core 8', 'PostgreSQL 16', 'Google OAuth', 'QRCoder', 'ClosedXML', 'Chart.js'],
-    metrics: [
+    stack: [
+      'C#',
+      '.NET 8',
+      'ASP.NET Core MVC',
+      'EF Core 8',
+      'PostgreSQL 16',
+      'Google OAuth',
+      'QRCoder',
+      'ClosedXML',
+      'Chart.js',
+    ],
+    highlights: [
       {
-        value: 'EF Core 8',
-        label: { en: 'Restrict foreign keys & user-owned predicates', pt: 'Chaves estrangeiras Restrict e filtros por utilizador' },
+        value: { en: 'Restrict FKs', pt: 'Chaves Restrict' },
+        label: { en: 'User-scoped queries + no cascade data loss', pt: 'Filtros por utilizador sem perdas em cascata' },
       },
       {
-        value: 'TOTP + OAuth',
-        label: { en: 'Google OAuth paired with QR-encoded 2FA', pt: 'Google OAuth combinado com 2FA por TOTP QR' },
-      },
-      {
-        value: { en: '6-mo trends', pt: 'Tendências 6m' },
-        label: { en: 'Chart.js breakdowns & salary threshold warnings', pt: 'Tendências a 6 meses e alertas face ao rendimento' },
+        value: 'OAuth + 2FA',
+        label: { en: 'Google SSO paired with QR TOTP enrollment', pt: 'Google SSO combinado com 2FA TOTP por QR' },
       },
       {
         value: 'CSV + .xlsx',
-        label: { en: 'Shared query filters across UI and downloads', pt: 'Exportação CSV/Excel alinhada com filtros ativos' },
+        label: { en: 'Shared filter predicates across charts & exports', pt: 'Predicados partilhados entre gráficos e exportação' },
       },
     ],
     decisions: [
       {
         title: {
-          en: 'Strict per-user ownership & Restrict delete protection',
-          pt: 'Isolamento por utilizador e proteção contra eliminações em cascata',
+          en: 'Per-user isolation and Restrict delete integrity',
+          pt: 'Isolamento por utilizador e integridade Restrict',
         },
         body: {
-          en: 'All expenses, incomes, budgets, recurring rules, and categories bind to UserId predicates at every endpoint, using DeleteBehavior.Restrict so historical ledger records stay intact.',
-          pt: 'Todas as transações, orçamentos e categorias são filtradas por UserId em cada ação e protegidas com DeleteBehavior.Restrict para preservar o histórico financeiro.',
+          en: 'Despesa, Categoria, Orcamento, and UserProfile bind to UserId predicates at every action. Categories enforce per-user uniqueness and DeleteBehavior.Restrict so historical ledger rows are never silently dropped.',
+          pt: 'Despesa, Categoria, Orcamento e UserProfile vinculam-se a predicados de UserId em cada ação. Categorias têm unicidade por utilizador e DeleteBehavior.Restrict para proteger o histórico.',
         },
       },
       {
         title: {
-          en: 'Automated recurring expense & income processors',
-          pt: 'Serviços dedicados para movimentos recorrentes',
+          en: 'Multi-provider auth with in-app QR TOTP onboarding',
+          pt: 'Autenticação multi-provedor com 2FA QR integrado',
         },
         body: {
-          en: 'Separate DespesasRecorrentesService and ReceitasRecorrentesService evaluate due dates cleanly without blocking dashboard page reads.',
-          pt: 'DespesasRecorrentesService e ReceitasRecorrentesService geram lançamentos periódicos automaticamente sem bloquear a renderização inicial.',
+          en: 'Combines ASP.NET Core Identity email/password login with Google OAuth single-sign-on and QR-code TOTP two-factor enrollment generated locally via QRCoder.',
+          pt: 'Combina login por email/palavra-passe do ASP.NET Core Identity com Google OAuth e ativação de autenticação em dois fatores TOTP por código QR gerado via QRCoder.',
         },
       },
       {
         title: {
-          en: 'Multi-provider auth with QR TOTP enrollment & audit log',
-          pt: 'Autenticação multi-provedor com 2FA QR e auditoria',
+          en: 'Domain validation and salary-aware budget alerts',
+          pt: 'Validação de domínio e alertas face ao rendimento',
         },
         body: {
-          en: 'Integrates standard ASP.NET Identity and Google OAuth, generates TOTP provisioning secrets in-app via QRCoder, and traces sensitive changes in RegistoAuditoria.',
-          pt: 'Integra Identity e Google OAuth com ativação de 2FA TOTP via QRCoder e registo de eventos sensíveis em RegistoAuditoria.',
+          en: 'Rejects future-dated expense entries, seeds 10 Portuguese default categories in one click, tracks per-category monthly progress bars, and alerts when spending nears user-configured salary thresholds.',
+          pt: 'Bloqueia despesas com data futura, inclui seed de 10 categorias portuguesas num clique, acompanha orçamentos mensais por categoria e gera alertas face ao limite de rendimento configurado.',
         },
       },
       {
         title: {
-          en: 'Unified filter pipeline for Chart.js & ClosedXML exports',
-          pt: 'Pipeline partilhado entre Chart.js e exportação ClosedXML',
+          en: 'Unified filter pipeline for Chart.js and ClosedXML',
+          pt: 'Pipeline de filtros partilhado entre Chart.js e ClosedXML',
         },
         body: {
-          en: 'Dashboard visualizations and CSV / .xlsx exports reuse the identical filtered dataset specification, preventing numeric discrepancies between visual summaries and downloaded tables.',
-          pt: 'Os gráficos Chart.js a 6 meses e as exportações CSV e .xlsx partilham exatamente os mesmos predicados de filtragem para evitar divergências de totais.',
+          en: 'Paginated expense tables, 6-month Chart.js spending visualizations, and CSV/.xlsx downloads share the same active filter specification so totals stay identical across views and exports.',
+          pt: 'Tabelas paginadas, gráficos Chart.js a 6 meses e exportações CSV/.xlsx reutilizam a mesma especificação de filtros ativos para garantir totais idênticos.',
+        },
+      },
+    ],
+    tradeoffs: [
+      {
+        title: {
+          en: 'DeleteBehavior.Restrict over cascade deletes',
+          pt: 'DeleteBehavior.Restrict em vez de eliminação em cascata',
+        },
+        body: {
+          en: 'Cascading deletes are convenient during prototyping, but one accidental category removal wipes months of personal accounting. Enforcing Restrict in PostgreSQL turns ledger preservation into a database invariant.',
+          pt: 'Eliminações em cascata facilitam protótipos, mas remover uma categoria por engano apagaria meses de registos. Aplicar Restrict no PostgreSQL torna a integridade contabilística uma invariante da base de dados.',
+        },
+      },
+      {
+        title: {
+          en: 'Single query filter pipeline over separate reporting queries',
+          pt: 'Pipeline único de filtros em vez de queries separadas',
+        },
+        body: {
+          en: 'Maintaining separate SQL queries for UI lists and spreadsheet exports invites subtle mismatches in date boundaries or category filters. Driving both from one predicate avoids reconciliation drift.',
+          pt: 'Manter queries distintas para ecrã e exportação facilita discrepâncias de datas ou filtros. Partilhar o mesmo predicado elimina divergências nos totais.',
         },
       },
     ],
     outcomes: {
-      en: 'Delivers an end-to-end self-hostable personal accounting suite backed by relational integrity, 2FA, recurring automation, and single-click Excel output.',
-      pt: 'Entrega uma suíte de contabilidade pessoal auto-alojável com integridade relacional, 2FA, recorrência automática e exportação contabilística imediata.',
+      en: 'Delivers a self-hostable personal finance application built for UFCD 5425 (Databases) with relational integrity, 2FA security, 6-month trend views, and consistent Excel/CSV output.',
+      pt: 'Entrega uma aplicação de finanças pessoais auto-alojável (desenvolvida na UFCD 5425, Bases de Dados) com integridade relacional, 2FA, análise a 6 meses e exportação Excel/CSV consistente.',
     },
     seoTitle: {
       en: 'FinSight Case Study · ASP.NET Core 8 & PostgreSQL | macieira.cc',
-      pt: 'FinSight · Estudo de Caso .NET 8 e Finanças Pessoais · macieira.cc',
+      pt: 'FinSight · Estudo de Caso .NET 8 e PostgreSQL | macieira.cc',
     },
     seoDescription: {
-      en: 'Engineering overview of FinSight: C# / .NET 8 MVC and PostgreSQL 16 finance tracker featuring Google OAuth, QR TOTP 2FA, recurring schedules, and ClosedXML exports.',
-      pt: 'Análise técnica do FinSight: aplicação .NET 8 e PostgreSQL 16 para gestão financeira com Google OAuth, 2FA TOTP por QR, recorrência e exportação Excel.',
+      en: 'Engineering overview of FinSight: C#/.NET 8 MVC and PostgreSQL 16 finance tracker featuring Restrict-delete integrity, Google OAuth, QR TOTP 2FA, and ClosedXML exports.',
+      pt: 'Análise técnica do FinSight: aplicação .NET 8 e PostgreSQL 16 para gestão financeira com integridade Restrict, Google OAuth, 2FA TOTP por QR e exportação ClosedXML.',
     },
   },
 ];

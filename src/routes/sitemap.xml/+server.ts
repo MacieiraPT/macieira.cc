@@ -1,5 +1,6 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { PROJECTS } from '#lib/data/projects.ts';
+import { NOTES } from '#lib/data/writing.ts';
 import { SITE } from '#lib/data/site.ts';
 
 export const prerender = true;
@@ -7,7 +8,14 @@ export const prerender = true;
 const ORIGIN = SITE.origin;
 const LASTMOD = new Date().toISOString().slice(0, 10);
 
-const BASE_PATHS = ['/', '/work', '/cv', ...PROJECTS.map((p) => `/work/${p.slug}`)];
+const BASE_PATHS = [
+  '/',
+  '/work',
+  '/writing',
+  '/cv',
+  ...PROJECTS.map((p) => `/work/${p.slug}`),
+  ...NOTES.map((n) => `/writing/${n.slug}`),
+];
 
 function buildUrlBlock(enPath: string): string {
   const enUrl = `${ORIGIN}${enPath}`;
