@@ -1,9 +1,12 @@
 <script lang="ts">
   import { SITE } from '#lib/data/site.ts';
   import { i18n } from '#lib/i18n/index.svelte.ts';
-  import { PROJECTS, resolveText } from '#lib/data/projects.ts';
+  import { getFeaturedProjects, hasCaseStudyPage, resolveText } from '#lib/data/projects.ts';
   import SeoHead from '#lib/components/SeoHead.svelte';
   import Icons from '#lib/components/Icons.svelte';
+
+  // Cap CV project list at 3 featured entries so the sheet always prints cleanly on 1 A4 page
+  const cvProjects = getFeaturedProjects(3);
 </script>
 
 <SeoHead
@@ -92,11 +95,15 @@
     <section class="cv-section">
       <h2 class="cv-section__h mono">{i18n.t.cv.projectsHeading}</h2>
       <div class="cv-projects">
-        {#each PROJECTS as project (project.slug)}
+        {#each cvProjects as project (project.slug)}
           <div class="cv-project">
             <div class="cv-project__head">
               <h3>
-                <a href={i18n.href(`/work/${project.slug}`)}>{project.title}</a>
+                {#if hasCaseStudyPage(project)}
+                  <a href={i18n.href(`/work/${project.slug}`)}>{project.title}</a>
+                {:else}
+                  <a href={project.repoUrl} target="_blank" rel="noopener">{project.title}</a>
+                {/if}
                 <span class="cv-project__role mono"> · {project.role[i18n.lang]}</span>
               </h3>
               <span class="cv-project__right mono">

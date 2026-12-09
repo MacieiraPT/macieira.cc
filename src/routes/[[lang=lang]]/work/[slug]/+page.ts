@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
-import { getNextProject, getProjectBySlug, PROJECTS } from '#lib/data/projects.ts';
+import { getCaseStudyProjects, getNextProject, getProjectBySlug } from '#lib/data/projects.ts';
 
 export function entries() {
-  return PROJECTS.flatMap((p) => [{ slug: p.slug }, { lang: 'pt', slug: p.slug }]);
+  return getCaseStudyProjects().flatMap((p) => [{ slug: p.slug }, { lang: 'pt', slug: p.slug }]);
 }
 
 export function load({ params }: { params: { slug: string } }) {
