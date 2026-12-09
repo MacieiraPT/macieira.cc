@@ -17,7 +17,3 @@
 /assets/fonts/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
-
-/assets/boot.js
-  ! Cache-Control
-  Cache-Control: public, max-age=3600

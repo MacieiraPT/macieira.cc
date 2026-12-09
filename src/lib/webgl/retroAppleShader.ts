@@ -93,33 +93,19 @@ export const RETRO_FRAGMENT_SHADER = /* glsl */ `
 
   vec3 fruitPalette(float t, float pid) {
     if (pid < 0.5) {
-      // 0: Acid Orchard (crimson fruit + warm coral highlight)
+      // 0: Dark (Acid Orchard — crimson fruit + warm coral highlight)
       if (t < 0.25) return vec3(0.165, 0.039, 0.047);
       if (t < 0.50) return vec3(0.451, 0.086, 0.075);
       if (t < 0.75) return vec3(0.588, 0.125, 0.102);
       if (t < 0.94) return vec3(0.894, 0.224, 0.184);
       return vec3(1.000, 0.541, 0.431);
     }
-    if (pid < 1.5) {
-      // 1: Game Boy DMG 4-shade olive LCD
-      if (t < 0.28) return vec3(0.059, 0.220, 0.059);
-      if (t < 0.55) return vec3(0.188, 0.384, 0.188);
-      if (t < 0.84) return vec3(0.545, 0.675, 0.059);
-      return vec3(0.792, 0.863, 0.624);
-    }
-    if (pid < 2.5) {
-      // 2: Amber CRT phosphor glow
-      if (t < 0.25) return vec3(0.180, 0.067, 0.012);
-      if (t < 0.50) return vec3(0.478, 0.176, 0.024);
-      if (t < 0.78) return vec3(0.831, 0.420, 0.035);
-      if (t < 0.94) return vec3(1.000, 0.690, 0.000);
-      return vec3(1.000, 0.878, 0.580);
-    }
-    // 3: Classic 1-Bit Mac monochrome bitmap ink & paper
-    if (t < 0.26) return vec3(0.063, 0.063, 0.078);
-    if (t < 0.56) return vec3(0.240, 0.240, 0.275);
-    if (t < 0.84) return vec3(0.740, 0.729, 0.698);
-    return vec3(0.950, 0.945, 0.925);
+    // 1: Light (Paper — crisp print crimson with deep shadow & pale highlight)
+    if (t < 0.25) return vec3(0.290, 0.055, 0.055);
+    if (t < 0.50) return vec3(0.520, 0.095, 0.082);
+    if (t < 0.75) return vec3(0.788, 0.141, 0.118);
+    if (t < 0.94) return vec3(0.910, 0.300, 0.255);
+    return vec3(0.975, 0.690, 0.630);
   }
 
   vec3 barkPalette(float t, float pid) {
@@ -129,19 +115,9 @@ export const RETRO_FRAGMENT_SHADER = /* glsl */ `
       if (t < 0.90) return vec3(0.545, 0.482, 0.412);
       return vec3(0.761, 0.698, 0.616);
     }
-    if (pid < 1.5) {
-      if (t < 0.40) return vec3(0.059, 0.220, 0.059);
-      if (t < 0.80) return vec3(0.188, 0.384, 0.188);
-      return vec3(0.545, 0.675, 0.059);
-    }
-    if (pid < 2.5) {
-      if (t < 0.35) return vec3(0.180, 0.067, 0.012);
-      if (t < 0.75) return vec3(0.549, 0.310, 0.110);
-      return vec3(0.831, 0.490, 0.120);
-    }
-    if (t < 0.45) return vec3(0.063, 0.063, 0.078);
-    if (t < 0.80) return vec3(0.360, 0.318, 0.270);
-    return vec3(0.650, 0.620, 0.580);
+    if (t < 0.40) return vec3(0.165, 0.135, 0.110);
+    if (t < 0.78) return vec3(0.361, 0.318, 0.271);
+    return vec3(0.580, 0.525, 0.465);
   }
 
   vec3 leafPalette(float t, float pid) {
@@ -152,19 +128,10 @@ export const RETRO_FRAGMENT_SHADER = /* glsl */ `
       if (t < 0.88) return vec3(0.608, 0.855, 0.157);
       return vec3(0.804, 0.984, 0.271);
     }
-    if (pid < 1.5) {
-      if (t < 0.35) return vec3(0.188, 0.384, 0.188);
-      if (t < 0.72) return vec3(0.608, 0.737, 0.059);
-      return vec3(0.792, 0.863, 0.624);
-    }
-    if (pid < 2.5) {
-      if (t < 0.35) return vec3(0.478, 0.220, 0.024);
-      if (t < 0.72) return vec3(1.000, 0.690, 0.000);
-      return vec3(1.000, 0.878, 0.580);
-    }
-    if (t < 0.45) return vec3(0.063, 0.063, 0.078);
-    if (t < 0.80) return vec3(0.320, 0.320, 0.355);
-    return vec3(0.860, 0.852, 0.828);
+    // Botanical print greens for light paper mode
+    if (t < 0.33) return vec3(0.110, 0.250, 0.055);
+    if (t < 0.68) return vec3(0.239, 0.478, 0.078);
+    return vec3(0.490, 0.710, 0.140);
   }
 
   void main() {
@@ -689,7 +656,7 @@ function getRes(mode: PixelMode): number {
 }
 
 function getOutlineRgb(paletteId: number): [number, number, number] {
-  return paletteId > 2.5 ? [0.06, 0.06, 0.08] : [0.04, 0.02, 0.03];
+  return paletteId > 0.5 ? [0.067, 0.067, 0.082] : [0.04, 0.02, 0.03];
 }
 
 export function createRetroAppleRenderer(

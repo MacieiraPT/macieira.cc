@@ -51,6 +51,16 @@
             </a>
           </dd>
         </div>
+        {#if SITE.linkedinUrl}
+          <div>
+            <dt>{i18n.t.cv.contactLinkedIn}</dt>
+            <dd>
+              <a href={SITE.linkedinUrl} target="_blank" rel="noopener">
+                {SITE.linkedinUrl.replace(/^https?:\/\/(www\.)?/, '')}
+              </a>
+            </dd>
+          </div>
+        {/if}
         <div>
           <dt>{i18n.t.cv.contactLanguages}</dt>
           <dd>{i18n.t.cv.languagesValue}</dd>
@@ -99,7 +109,7 @@
             <p class="cv-project__headline">{project.headline[i18n.lang]}</p>
             <p class="cv-project__outcomes">{project.outcomes[i18n.lang]}</p>
             <p class="cv-project__metrics mono">
-              {project.metrics.map((m) => resolveText(m.value, i18n.lang)).join(' · ')}
+              {project.highlights.map((m) => resolveText(m.value, i18n.lang)).join(' · ')}
             </p>
           </div>
         {/each}
@@ -110,16 +120,16 @@
       <section class="cv-section">
         <h2 class="cv-section__h mono">{i18n.t.cv.educationHeading}</h2>
         <div class="cv-edu">
-          <h3>{i18n.t.background.qualificationTitle}</h3>
+          <h3>{i18n.t.about.qualificationTitle}</h3>
           <p class="cv-edu__meta mono">{i18n.t.cv.educationCredentialMeta}</p>
-          <p>{i18n.t.background.qualificationBody}</p>
+          <p>{i18n.t.about.qualificationBody}</p>
         </div>
       </section>
 
       <section class="cv-section">
         <h2 class="cv-section__h mono">{i18n.t.cv.ethosHeading}</h2>
         <ul class="cv-principles">
-          {#each i18n.t.background.howIWorkBullets as item (item.label)}
+          {#each i18n.t.cv.principles as item (item.label)}
             <li>
               <strong class="mono">{item.label}</strong>
               <span>{item.detail}</span>
@@ -156,7 +166,7 @@
   }
 
   .crumb-link:hover {
-    color: var(--acid);
+    color: var(--ink);
   }
 
   .cv-sheet {
@@ -215,7 +225,8 @@
   }
 
   .cv-contact a:hover {
-    color: var(--acid);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .cv-section {
@@ -225,7 +236,7 @@
   }
 
   .cv-section__h {
-    color: var(--acid);
+    color: var(--ink-faint);
     text-transform: uppercase;
     letter-spacing: 0.14em;
     font-size: 0.7rem;
@@ -286,7 +297,8 @@
 
   .cv-project__head h3 a:hover,
   .cv-project__repo:hover {
-    color: var(--acid);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .cv-project__role,

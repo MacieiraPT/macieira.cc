@@ -1,36 +1,26 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onDestroy } from 'svelte';
   import { page } from '$app/state';
   import { SITE } from '#lib/data/site.ts';
   import { i18n, stripLangPrefix } from '#lib/i18n/index.svelte.ts';
   import { workbench } from '#lib/state/workbench.svelte.ts';
   import Icons from './Icons.svelte';
 
-  let nowDate = $state<Date | null>(null);
-  let copiedKey = $state<string | null>(null);
+  let copied = $state(false);
   let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+
+  onDestroy(() => {
+    clearTimeout(copiedTimer);
+    workbench.clearToastTimer();
+  });
 
   let isCvPage = $derived(stripLangPrefix(page.url.pathname) === '/cv');
 
-  let clockText = $derived.by(() => {
-    if (!nowDate) return '--:--';
-    try {
-      return new Intl.DateTimeFormat(i18n.locale, {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-        timeZone: 'Europe/Lisbon',
-      }).format(nowDate);
-    } catch {
-      return '--:--';
-    }
-  });
-
-  async function copyValue(key: string, val: string) {
+  async function copyEmail() {
     let ok = false;
     try {
       if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(val);
+        await navigator.clipboard.writeText(SITE.email);
         ok = true;
       }
     } catch {
@@ -40,7 +30,7 @@
     if (!ok) {
       try {
         const area = document.createElement('textarea');
-        area.value = val;
+        area.value = SITE.email;
         area.setAttribute('readonly', '');
         area.style.cssText = 'position:fixed;top:-1000px;opacity:0';
         document.body.appendChild(area);
@@ -53,52 +43,17 @@
     }
 
     if (!ok) {
-      workbench.showToast(i18n.t.footer.copyFailedToast(val));
+      workbench.showToast(i18n.t.footer.copyFailedToast(SITE.email));
       return;
     }
 
-    copiedKey = key;
-    workbench.showToast(i18n.t.footer.copiedToast(val));
+    copied = true;
+    workbench.showToast(i18n.t.footer.copiedToast(SITE.email));
     clearTimeout(copiedTimer);
     copiedTimer = setTimeout(() => {
-      if (copiedKey === key) copiedKey = null;
+      copied = false;
     }, 2000);
   }
-
-  onMount(() => {
-    const updateClock = () => {
-      nowDate = new Date();
-    };
-
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const schedule = () => {
-      const now = new Date();
-      const delay = 60_000 - (now.getSeconds() * 1000 + now.getMilliseconds());
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        updateClock();
-        schedule();
-      }, delay);
-    };
-
-    const onVisibility = () => {
-      if (!document.hidden) {
-        updateClock();
-        schedule();
-      }
-    };
-
-    updateClock();
-    schedule();
-    document.addEventListener('visibilitychange', onVisibility);
-
-    return () => {
-      clearTimeout(timer);
-      clearTimeout(copiedTimer);
-      workbench.clearToastTimer();
-      document.removeEventListener('visibilitychange', onVisibility);
-    };
-  });
 </script>
 
 <footer class="footer section" id="contact">
@@ -108,19 +63,20 @@
       <h2 class="footer__big">{i18n.t.footer.heading}</h2>
 
       <div class="footer__actions">
-        <a class="btn btn--solid" href={`mailto:${SITE.email}`}>
-          <Icons name="mail" />
-          <span>{i18n.t.footer.emailCta}</span>
-        </a>
-
-        <button
-          class="btn btn--ghost"
-          type="button"
-          onclick={() => copyValue('email', SITE.email)}
-        >
-          <Icons name={copiedKey === 'email' ? 'check' : 'copy'} class="icon icon--sm" />
-          <span>{i18n.t.footer.copyEmailCta}</span>
-        </button>
+        <div class="email-group">
+          <a class="btn btn--solid email-group__link" href={`mailto:${SITE.email}`}>
+            <Icons name="mail" />
+            <span>{SITE.email}</span>
+          </a>
+          <button
+            class="email-group__copy"
+            type="button"
+            aria-label={i18n.t.footer.copyEmailAria}
+            onclick={copyEmail}
+          >
+            <Icons name={copied ? 'check' : 'copy'} class="icon icon--sm" />
+          </button>
+        </div>
 
         {#if !isCvPage}
           <a class="btn btn--ghost" href={i18n.href('/cv')}>
@@ -129,15 +85,6 @@
           </a>
         {/if}
 
-        <button
-          class="btn btn--ghost"
-          type="button"
-          onclick={() => copyValue('discord', SITE.discord)}
-        >
-          <Icons name={copiedKey === 'discord' ? 'check' : 'copy'} class="icon icon--sm" />
-          <span>{i18n.t.footer.discordCta}: {SITE.discord}</span>
-        </button>
-
         <a
           class="btn btn--ghost"
           href={SITE.githubUrl}
@@ -145,33 +92,31 @@
           rel="me noopener"
         >
           <Icons name="github" />
-          <span>{i18n.t.footer.githubCta} @{SITE.githubUser}</span>
+          <span>{i18n.t.footer.githubCta}</span>
           <Icons name="arrow-up-right" class="icon icon--sm" />
         </a>
+
+        {#if SITE.linkedinUrl}
+          <a
+            class="btn btn--ghost"
+            href={SITE.linkedinUrl}
+            target="_blank"
+            rel="me noopener"
+          >
+            <span>LinkedIn</span>
+            <Icons name="arrow-up-right" class="icon icon--sm" />
+          </a>
+        {/if}
       </div>
     </div>
 
     <div class="colophon mono">
-      <div class="colophon__left">
-        <p>
-          {i18n.t.footer.colophonTech}
-          <span class="sep" aria-hidden="true">·</span>
-          <a
-            class="colophon__link"
-            href={SITE.repoUrl}
-            target="_blank"
-            rel="noopener"
-          >
-            {i18n.t.footer.colophonSource}
-          </a>
-        </p>
-        <p class="colophon__keys">{i18n.t.footer.shortcutsHint}</p>
-      </div>
+      <p>{i18n.t.footer.locationLine}</p>
 
       <p class="colophon__meta">
-        <span>{i18n.t.footer.hostedOn}</span>
-        <span class="sep" aria-hidden="true">/</span>
-        <span>{i18n.t.footer.localTimePrefix}: {clockText}</span>
+        <a class="colophon__link" href={SITE.repoUrl} target="_blank" rel="noopener">
+          {i18n.t.footer.colophonSource}
+        </a>
         <span class="sep" aria-hidden="true">/</span>
         <a class="colophon__link" href="#top">{i18n.t.footer.backToTop}</a>
       </p>
@@ -190,20 +135,20 @@
 
   .footer__wrap {
     display: grid;
-    gap: clamp(2.5rem, 5vh, 4rem);
+    gap: clamp(2.25rem, 5vh, 3.5rem);
   }
 
   .footer__top {
     display: grid;
     justify-items: start;
-    gap: 1.35rem;
+    gap: 1.2rem;
   }
 
   .footer__big {
-    font-size: clamp(1.65rem, 3.8vw, 3.25rem);
+    font-size: clamp(1.6rem, 3.4vw, 2.85rem);
     font-weight: 700;
     font-variation-settings: 'wdth' 98;
-    line-height: 1.06;
+    line-height: 1.08;
     letter-spacing: -0.03em;
     max-width: 24ch;
     text-wrap: balance;
@@ -212,57 +157,73 @@
   .footer__actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.65rem;
-    margin-top: 0.35rem;
+    margin-top: 0.25rem;
+  }
+
+  .email-group {
+    display: inline-flex;
+    align-items: stretch;
+  }
+
+  .email-group__link {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .email-group__copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    border: 1px solid var(--line-strong);
+    border-left: 0;
+    border-radius: 0 999px 999px 0;
+    background: var(--bg-raise);
+    color: var(--ink-dim);
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out),
+      color 0.2s var(--ease-out),
+      border-color 0.2s var(--ease-out);
+  }
+
+  .email-group__copy:hover {
+    color: var(--ink);
+    background: var(--hover-wash);
+    border-color: var(--ink);
   }
 
   .colophon {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: 0.9rem 1.5rem;
+    gap: 0.75rem 1.5rem;
     padding-top: 1.25rem;
     border-top: 1px solid var(--line);
     color: var(--ink-faint);
   }
 
-  .colophon__left {
-    display: grid;
-    gap: 0.35rem;
-  }
-
-  .colophon__keys {
-    font-size: 0.72rem;
-    color: var(--ink-faint);
-  }
-
   .colophon__meta {
     display: inline-flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.5rem;
   }
 
   .colophon__link {
     color: var(--ink-dim);
-    border-bottom: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line);
     transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
   }
 
   .colophon__link:hover {
     color: var(--ink);
-    border-color: var(--acid);
+    border-color: var(--ink);
   }
 
   .sep {
     color: var(--ink-faint);
-    margin-inline: 0.15rem;
-  }
-
-  @media (max-width: 899px) {
-    .colophon__keys {
-      display: none;
-    }
   }
 </style>
