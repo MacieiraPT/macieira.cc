@@ -11,7 +11,7 @@
  * The favicon stays SVG (`static/assets/favicon.svg`) and wants to stay vector.
  *
  * Uses Playwright if installed, otherwise connects directly via Chrome DevTools
- * Protocol to local Chromium (`CHROMIUM_PATH` or `/usr/bin/chromium`) with zero
+ * Protocol to a local Chrome, Edge or Chromium (or `CHROMIUM_PATH`) with zero
  * heavy npm devDependencies required.
  */
 
@@ -66,15 +66,23 @@ await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const port = server.address().port;
 const targetUrl = `http://127.0.0.1:${port}/tools/og-template.html`;
 
-async function captureWithChromiumCdp() {
+function findBrowser() {
+  const { CHROMIUM_PATH, PROGRAMFILES, 'PROGRAMFILES(X86)': PROGRAMFILES_X86, LOCALAPPDATA } = process.env;
+  const windowsRoots = [PROGRAMFILES, PROGRAMFILES_X86, LOCALAPPDATA].filter(Boolean);
   const candidates = [
-    process.env.CHROMIUM_PATH,
+    CHROMIUM_PATH,
     '/usr/bin/chromium',
     '/usr/bin/chromium-browser',
     '/usr/bin/google-chrome',
-  ].filter(Boolean);
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    ...windowsRoots.map((dir) => join(dir, 'Google/Chrome/Application/chrome.exe')),
+    ...windowsRoots.map((dir) => join(dir, 'Microsoft/Edge/Application/msedge.exe')),
+  ];
+  return candidates.find((p) => p && existsSync(p));
+}
 
-  const browserBin = candidates.find((p) => existsSync(p));
+async function captureWithChromiumCdp() {
+  const browserBin = findBrowser();
   if (!browserBin) {
     throw new Error(
       'No Chromium binary found. Set CHROMIUM_PATH or install playwright chromium.'
@@ -216,17 +224,25 @@ async function captureWithChromiumCdp() {
     ws.close();
   } finally {
     proc.kill('SIGTERM');
-    await rm(profileDir, { recursive: true, force: true }).catch(() => {});
+    await rm(profileDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }).catch(() => {});
   }
 }
 
-try {
-  let usedPlaywright = false;
+/** Null when Playwright can't start. Failures after launch are real errors and propagate. */
+async function launchPlaywright() {
   try {
     const { chromium } = await import('playwright');
-    const browser = await chromium.launch({
-      executablePath: process.env.CHROMIUM_PATH || undefined,
-    });
+    return await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  } catch (error) {
+    if (error.code !== 'ERR_MODULE_NOT_FOUND') {
+      console.warn(`Playwright failed to launch, using local Chromium instead: ${error.message}`);
+    }
+    return null;
+  }
+}
+
+async function captureWithPlaywright(browser) {
+  try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 1500 }, deviceScaleFactor: 1 });
     await page.goto(targetUrl, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
@@ -235,15 +251,15 @@ try {
       await page.locator(selector).screenshot({ path: join(root, file) });
       console.log(`  ${file.padEnd(36)}${size}`);
     }
+  } finally {
     await browser.close();
-    usedPlaywright = true;
-  } catch {
-    if (usedPlaywright) throw new Error('Playwright failed after launch');
   }
+}
 
-  if (!usedPlaywright) {
-    await captureWithChromiumCdp();
-  }
+try {
+  const browser = await launchPlaywright();
+  if (browser) await captureWithPlaywright(browser);
+  else await captureWithChromiumCdp();
 } finally {
   server.close();
 }

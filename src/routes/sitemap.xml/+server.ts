@@ -6,7 +6,6 @@ import { SITE } from '#lib/data/site.ts';
 export const prerender = true;
 
 const ORIGIN = SITE.origin;
-const LASTMOD = new Date().toISOString().slice(0, 10);
 
 const BASE_PATHS = [
   '/',
@@ -17,6 +16,7 @@ const BASE_PATHS = [
   ...NOTES.map((n) => `/writing/${n.slug}`),
 ];
 
+/** No <lastmod>: content has no real modification dates, and a build date marks every page as changed. */
 function buildUrlBlock(enPath: string): string {
   const enUrl = `${ORIGIN}${enPath}`;
   const ptUrl = enPath === '/' ? `${ORIGIN}/pt` : `${ORIGIN}/pt${enPath}`;
@@ -28,8 +28,8 @@ function buildUrlBlock(enPath: string): string {
   ].join('\n');
 
   return [
-    `  <url>\n    <loc>${enUrl}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n${alternates}\n  </url>`,
-    `  <url>\n    <loc>${ptUrl}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n${alternates}\n  </url>`,
+    `  <url>\n    <loc>${enUrl}</loc>\n${alternates}\n  </url>`,
+    `  <url>\n    <loc>${ptUrl}</loc>\n${alternates}\n  </url>`,
   ].join('\n');
 }
 

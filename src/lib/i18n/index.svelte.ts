@@ -1,32 +1,8 @@
 import { browser } from '$app/env';
 import { page } from '$app/state';
 import { en, type TranslationShape } from './en.ts';
+import { langFromPathname, localizePath, stripLangPrefix, type Lang } from './paths.ts';
 import { pt } from './pt.ts';
-
-export type Lang = 'en' | 'pt';
-
-export function langFromPathname(pathname: string): Lang {
-  return pathname === '/pt' || pathname.startsWith('/pt/') ? 'pt' : 'en';
-}
-
-export function stripLangPrefix(pathname: string): string {
-  if (pathname === '/pt') return '/';
-  if (pathname.startsWith('/pt/')) return pathname.slice(3) || '/';
-  return pathname || '/';
-}
-
-export function localizePath(path: string, targetLang: Lang): string {
-  const hashIdx = path.indexOf('#');
-  const rawPath = hashIdx >= 0 ? path.slice(0, hashIdx) : path;
-  const hash = hashIdx >= 0 ? path.slice(hashIdx) : '';
-  const clean = stripLangPrefix(rawPath.startsWith('/') ? rawPath : `/${rawPath}`);
-
-  if (targetLang === 'pt') {
-    const ptPath = clean === '/' ? '/pt' : `/pt${clean}`;
-    return `${ptPath}${hash}`;
-  }
-  return `${clean}${hash}`;
-}
 
 export function applyDocumentLang(lang: Lang): void {
   if (!browser) return;
