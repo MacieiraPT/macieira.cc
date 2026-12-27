@@ -2,7 +2,8 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { SITE } from '#lib/data/site.ts';
-  import { i18n, stripLangPrefix } from '#lib/i18n/index.svelte.ts';
+  import { i18n } from '#lib/i18n/index.svelte.ts';
+  import { stripLangPrefix } from '#lib/i18n/paths.ts';
   import { workbench } from '#lib/state/workbench.svelte.ts';
   import Icons from './Icons.svelte';
 

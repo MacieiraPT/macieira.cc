@@ -1,5 +1,6 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { building } from '$app/env';
+import { langFromPathname, localizePath } from '#lib/i18n/paths.ts';
 
 const BASE_SECURITY_HEADERS: Record<string, string> = {
   'X-Content-Type-Options': 'nosniff',
@@ -14,35 +15,26 @@ const API_CSP =
 
 export const handle: Handle = async ({ event, resolve }) => {
   const { pathname } = event.url;
-  const isPt = pathname === '/pt' || pathname.startsWith('/pt/');
+  const lang = langFromPathname(pathname);
 
   // Backwards-compatible ?lang= redirect for dynamic/non-asset runtime requests
   if (!building && !pathname.startsWith('/api/')) {
     const { searchParams } = event.url;
     const qLang = searchParams.get('lang')?.slice(0, 2).toLowerCase();
-    if (qLang === 'pt' || qLang === 'en') {
+    if ((qLang === 'pt' || qLang === 'en') && qLang !== lang) {
       const cleanParams = new URLSearchParams(searchParams);
       cleanParams.delete('lang');
       const qs = cleanParams.toString();
-      const suffix = qs ? `?${qs}` : '';
-
-      if (qLang === 'pt' && !isPt) {
-        const target = pathname === '/' ? '/pt' : `/pt${pathname}`;
-        return new Response(null, { status: 302, headers: { Location: `${target}${suffix}` } });
-      }
-      if (qLang === 'en' && isPt) {
-        const stripped = pathname === '/pt' ? '/' : pathname.slice(3) || '/';
-        return new Response(null, { status: 302, headers: { Location: `${stripped}${suffix}` } });
-      }
+      const target = `${localizePath(pathname, qLang)}${qs ? `?${qs}` : ''}`;
+      return new Response(null, { status: 302, headers: { Location: target } });
     }
   }
 
-  const htmlLang = isPt ? 'pt-PT' : 'en';
-  const dataLang = isPt ? 'pt' : 'en';
+  const htmlLang = lang === 'pt' ? 'pt-PT' : 'en';
 
   const response = await resolve(event, {
     transformPageChunk: ({ html }) =>
-      html.replace('%lang%', htmlLang).replace('%dataLang%', dataLang),
+      html.replace('%lang%', htmlLang).replace('%dataLang%', lang),
   });
 
   for (const [header, value] of Object.entries(BASE_SECURITY_HEADERS)) {
