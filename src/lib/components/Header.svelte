@@ -96,7 +96,7 @@
       {/if}
 
       <a
-        class="icon-btn"
+        class="icon-btn icon-btn--github"
         href={SITE.githubUrl}
         target="_blank"
         rel="me noopener"
@@ -326,6 +326,29 @@
 
     .mobile-menu {
       display: block;
+    }
+  }
+
+  /* Keep the menu button on screen down to 320px (GitHub is also linked in the footer) */
+  @media (max-width: 400px) {
+    .icon-btn--github {
+      display: none;
+    }
+
+    .masthead__inner {
+      gap: 0.5rem;
+    }
+
+    .masthead__brand {
+      gap: 0.4rem;
+    }
+
+    .masthead__end {
+      gap: 0.3rem;
+    }
+
+    .lang__btn {
+      padding-inline: 0.45rem;
     }
   }
 </style>
