@@ -6,6 +6,9 @@ export type PixelMode = '16bit' | '8bit';
 const THEME_STORAGE_KEY = 'theme:v2';
 const LEGACY_THEME_KEY = 'theme:v1';
 
+/** Mirrors --bg in tokens.css and the theme-color metas in app.html */
+const THEME_COLORS: Record<ThemeMode, string> = { dark: '#08080a', light: '#f4f3ee' };
+
 let currentTheme = $state<ThemeMode>('dark');
 let currentMode = $state<PixelMode>('16bit');
 let toastText = $state('');
@@ -34,6 +37,11 @@ function applyDocumentTheme(mode: ThemeMode, explicit: boolean): void {
     delete root.dataset.theme;
   }
   root.style.colorScheme = mode;
+
+  for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    const systemMode: ThemeMode = meta.media.includes('light') ? 'light' : 'dark';
+    meta.content = THEME_COLORS[explicit ? mode : systemMode];
+  }
 }
 
 export const workbench = {

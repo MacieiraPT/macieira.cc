@@ -394,17 +394,16 @@
       margin: 10mm 11mm;
     }
 
-    :global(.masthead),
-    :global(.footer),
-    :global(.atmosphere),
-    :global(.skip-link),
-    :global(.toast),
+    /* This stylesheet stays loaded after client navigation, so global rules are
+       limited to the CV page. .skip-link, .toast and .atmosphere hide in global.css. */
+    :global(body:has(.cv-sheet) .masthead),
+    :global(body:has(.cv-sheet) .footer),
     .cv-toolbar {
       display: none !important;
     }
 
-    :global(html),
-    :global(body) {
+    :global(html:has(.cv-sheet)),
+    :global(body:has(.cv-sheet)) {
       background: #fff !important;
       color: #111 !important;
       font-size: 8.6pt !important;

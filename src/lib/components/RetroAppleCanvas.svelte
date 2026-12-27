@@ -78,6 +78,7 @@
         let velY = 0;
         let lastX = 0;
         let lastY = 0;
+        let lastMoveTs = 0;
         let activePointerId: number | null = null;
         let activePointerType = 'mouse';
         let inViewport = true;
@@ -170,6 +171,7 @@
           const dy = e.clientY - lastY;
           lastX = e.clientX;
           lastY = e.clientY;
+          lastMoveTs = e.timeStamp;
 
           const sens = 0.011;
           rotY += dx * sens;
@@ -186,6 +188,11 @@
 
         const endDrag = (e: PointerEvent) => {
           if (e.pointerId !== activePointerId) return;
+          // Only a flick carries momentum: not a held-still release, and never with reduced motion
+          if (reducedMotion || e.timeStamp - lastMoveTs > 80) {
+            velX = 0;
+            velY = 0;
+          }
           isDragging = false;
           activePointerId = null;
         };
@@ -472,13 +479,11 @@
     border-radius: 999px;
     border: 1px solid var(--line);
     background: var(--bg-raise);
-    opacity: 0.72;
-    transition: opacity 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+    transition: border-color 0.2s var(--ease-out);
   }
 
   .apple-stage:hover .mode-toggle,
   .mode-toggle:focus-within {
-    opacity: 1;
     border-color: var(--line-strong);
   }
 
@@ -505,10 +510,6 @@
   }
 
   @media (pointer: coarse) {
-    .mode-toggle {
-      opacity: 1;
-    }
-
     .mode-toggle__btn {
       min-height: 36px;
       padding-inline: 0.8rem;
