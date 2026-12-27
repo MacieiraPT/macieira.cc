@@ -51,8 +51,10 @@ npm install
 npm run dev          # Vite dev server on http://localhost:4321
 npm run check        # Fast svelte-kit sync + svelte-check
 npm run check:all    # Wrangler types check + svelte-kit sync + svelte-check
+npm test             # Unit tests (node:test)
 npm run build        # Production SSR + client + prerender + Cloudflare Worker build
 npm run preview      # Local Cloudflare Worker runtime via wrangler dev
+npm run deploy       # Tests + check:all, then wrangler deploy
 npm run og           # Regenerate static/assets/og.png & touch/PWA icons via Chromium
 ```
 

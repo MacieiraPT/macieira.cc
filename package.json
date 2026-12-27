@@ -15,7 +15,8 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:worker": "wrangler types --check",
     "check:all": "npm run check:worker && npm run check",
-    "deploy": "wrangler deploy",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "deploy": "npm test && npm run check:all && wrangler deploy",
     "gen": "wrangler types",
     "og": "node tools/og.mjs"
   },
